@@ -509,6 +509,77 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-r
 }
 .brand-mark { transition: background .2s, color .2s; }
 .wo-tag-hint { margin: -4px 0 2px; font-size: 12.5px; }
+/* Log activity: floating + on every screen size */
+#view-log .log-layout { grid-template-columns: minmax(0, 1fr); }
+#view-log .log-layout > #entry-form { display: none; }
+.fab.fab { display: inline-flex; align-items: center; gap: 6px; position: fixed; right: 28px; bottom: 28px; z-index: 25; height: 54px; padding: 0 22px 0 18px; border-radius: 99px; border: 0;
+  background: var(--accent); color: var(--accent-text); font-weight: 600; font-size: 15px; box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .5); cursor: pointer; transition: transform .15s, background .15s; }
+.fab.fab:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.fab.fab .ic { width: 22px; height: 22px; stroke-width: 2.4; }
+html:not([data-page="log"]):not([data-page="living"]):not([data-page="plan"]) .fab.fab { display: none; }
+@media (max-width: 900px) { .fab.fab { right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); height: 52px; padding: 0 20px 0 16px; } }
+/* Planner tab */
+.wk-to-plan { margin-top: 18px; }
+.plan-card .card-head { gap: 10px; flex-wrap: wrap; }
+.plan-card .seg button { font-size: 13.5px; padding: 6px 16px; }
+.pm-grid { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--border); }
+.pm-head, .pm-body { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; }
+.pm-dow { background: var(--surface-2); text-align: center; font-size: 11.5px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; padding: 8px 0; }
+.pm-body { margin-top: 1px; }
+.pm-day { display: flex; flex-direction: column; gap: 4px; min-height: 108px; padding: 6px 6px 8px; background: var(--surface); border: 0; text-align: left; font: inherit; color: var(--text); cursor: pointer; min-width: 0; }
+.pm-day:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+.pm-day.other { background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); }
+.pm-day.other .pm-num { color: var(--faint); }
+.pm-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.pm-num { font-size: 13px; font-weight: 600; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; font-variant-numeric: tabular-nums; }
+.pm-day.today .pm-num { background: var(--accent); color: var(--accent-text); }
+.pm-hrs { font-size: 11px; color: var(--accent); font-weight: 600; }
+.pm-items { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pm-it { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 11.5px; line-height: 1.25; padding: 2px 5px; border-radius: 5px; }
+.pm-it > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-it b { font-weight: 600; }
+.pm-it i { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--c); }
+.pm-it.log { background: color-mix(in srgb, var(--c) 16%, transparent); }
+.pm-it.plan { border: 1px dashed color-mix(in srgb, var(--c) 60%, transparent); padding: 1px 4px; }
+.pm-it.due { background: color-mix(in srgb, #d97706 14%, transparent); }
+.pm-it.due i { background: #d97706; }
+.pm-more { font-size: 11px; color: var(--faint); padding-left: 5px; }
+@media (max-width: 700px) {
+  .pm-day { min-height: 64px; padding: 4px 3px 6px; align-items: center; }
+  .pm-top { flex-direction: column; gap: 1px; }
+  .pm-hrs { font-size: 9.5px; }
+  .pm-items { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 3px; }
+  .pm-it { padding: 0; background: none !important; border: 0 !important; }
+  .pm-it > span { display: none; }
+  .pm-it i { width: 7px; height: 7px; }
+  .pm-it.plan i { background: none; box-shadow: inset 0 0 0 1.5px var(--c); }
+  .pm-more { font-size: 9.5px; padding: 0; width: 100%; text-align: center; }
+  .legend .pl-tip { display: none; }
+  .pm-dow { font-size: 10px; }
+}
+/* Nested tags */
+.tag-row.kid { padding-left: calc(14px + var(--depth, 1) * 14px); background: color-mix(in srgb, var(--surface-2) calc(var(--depth, 1) * 30%), transparent); }
+.kid-arrow { color: var(--faint); font-size: 12px; margin-right: 2px; flex: none; }
+.kid-count { font-style: normal; font-size: 11px; font-weight: 500; color: var(--faint); margin-left: 8px; }
+.tag-row input[disabled] { opacity: .55; }
+.tag-add select { flex: none; max-width: 42%; }
+.table tr.tag-kid td { font-size: 12.5px; color: var(--muted); padding-top: 5px; padding-bottom: 5px; }
+.table tr.tag-kid .tag-cell { padding-left: calc(var(--depth, 1) * 14px); }
+.table tr.tag-kid .tag-cell i { width: 7px; height: 7px; }
+.catkids { display: flex; flex-direction: column; gap: 3px; margin: 6px 0 2px 14px; font-size: 12px; color: var(--muted); }
+.catkids > div { display: flex; justify-content: space-between; gap: 8px; padding-left: calc(var(--depth, 0) * 12px); }
+.catkids > div > span:first-child { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catkids i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.catkids em { font-style: normal; color: var(--faint); margin-left: 6px; }
+@media (max-width: 560px) {
+  .tag-row { gap: 6px; }
+  .tag-row .name { white-space: normal; line-height: 1.3; }
+  .tag-row .count { display: none; }
+  .tag-row .kid-count { display: block; margin: 1px 0 0; }
+  .tag-add { flex-wrap: wrap; }
+  .tag-add input { flex: 1 1 100%; }
+  .tag-add select { flex: 1; max-width: none; }
+}
 #bd-confirm { margin-bottom: 18px; }
 
 /* Calendar day picker */
@@ -884,7 +955,7 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
   .fab { display: inline-flex; align-items: center; gap: 6px; position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 25; height: 52px; padding: 0 20px 0 16px; border-radius: 99px; border: 0;
     background: var(--accent); color: var(--accent-text); font-weight: 600; font-size: 15px; box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .45); }
   .fab .ic { width: 22px; height: 22px; stroke-width: 2.4; }
-  html:not([data-page="log"]):not([data-page="living"]) .fab { display: none; }
+  html:not([data-page="log"]):not([data-page="living"]):not([data-page="plan"]) .fab { display: none; }
   .bottombar { grid-template-columns: repeat(4, 1fr) !important; }
 }
 .planner.three { grid-template-columns: 44px repeat(3, minmax(0, 1fr)); min-width: 0; }
@@ -912,6 +983,7 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="i-nest" viewBox="0 0 24 24"><path d="M5 4v7a3 3 0 0 0 3 3h11"/><path d="m15 10 4 4-4 4"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></symbol>
     <symbol id="i-week" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18M8 14v3M12 13v4M16 15v2"/></symbol>
     <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
@@ -984,6 +1056,27 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
 <main>
   <nav class="subnav" id="subnav" aria-label="Sections"></nav>
   <aside class="verse" id="verse" aria-label="Verse for today"></aside>
+  <!-- ============ PLANNER ============ -->
+  <section class="view hidden" id="view-plan">
+    <div class="page-head">
+      <div><p class="eyebrow" id="pl-rel">This week</p><h1 class="page-title">Planner</h1><p class="page-sub" id="pl-range"></p></div>
+      <div class="pager">
+        <button class="btn-icon bordered" data-plstep="-1" aria-label="Earlier"><svg class="ic"><use href="#i-left"/></svg></button>
+        <button class="btn btn-sm" data-nav="wk:0">This week</button>
+        <button class="btn-icon bordered" data-plstep="1" aria-label="Later"><svg class="ic"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+    <div class="card plan-card">
+      <div class="card-head">
+        <div class="seg" role="group" aria-label="Planner view"><button type="button" data-plmode="week">Week</button><button type="button" data-plmode="month">Month</button></div>
+        <div class="btn-row"><button class="btn btn-sm" id="plans-all"><svg class="ic sm"><use href="#i-list"/></svg>All plans</button><button class="btn btn-sm btn-primary" id="plan-add"><svg class="ic sm"><use href="#i-plus"/></svg>Plan</button></div></div>
+      <div class="legend"><span><i class="lg-log"></i>Logged</span><span><i class="lg-plan"></i>Planned</span><span><i class="lg-due"></i>Needs confirming</span><span class="pl-tip">Tap an empty slot to plan · tap a block to open it</span></div>
+      <div class="notice hidden" id="plan-banner" style="margin-bottom:12px"></div>
+      <div id="pl-week"><div class="planner-scroll"><div id="planner"></div></div><p class="hint" id="planner-note"></p></div>
+      <div id="pl-month" class="hidden"><div class="pm-grid" id="pm-grid"></div><p class="hint" style="margin-top:10px">Tap a day to open its week.</p></div>
+    </div>
+  </section>
+
   <!-- ============ DAILY LOG ============ -->
   <section class="view" id="view-log">
     <div class="log-layout">
@@ -1061,14 +1154,7 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
         </div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-head"><h3 class="card-title">Weekly planner</h3>
-        <div class="btn-row"><button class="btn btn-sm" id="plans-all"><svg class="ic sm"><use href="#i-list"/></svg>All plans</button><button class="btn btn-sm btn-primary" id="plan-add"><svg class="ic sm"><use href="#i-plus"/></svg>Plan</button></div></div>
-      <div class="legend"><span><i class="lg-log"></i>Logged</span><span><i class="lg-plan"></i>Planned</span><span><i class="lg-due"></i>Needs confirming</span><span>Tap an empty slot to plan · tap a block to open it</span></div>
-      <div class="notice hidden" id="plan-banner" style="margin-bottom:12px"></div>
-      <div class="planner-scroll"><div id="planner"></div></div>
-      <p class="hint" id="planner-note"></p>
-    </div>
+    <button type="button" class="btn btn-sm wk-to-plan" data-view="plan"><svg class="ic sm"><use href="#i-calendar"/></svg>Open the planner</button>
   </section>
 
   <!-- ============ MONTHLY ============ -->
@@ -1272,7 +1358,7 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
     <div class="stats" id="lv-stats"></div>
     <div class="grid-2">
       <div class="card"><div class="card-head"><h3 class="card-title">Spirit today</h3><button class="btn btn-sm" data-view="log">Daily log</button></div><div id="lv-spirit"></div></div>
-      <div class="card"><div class="card-head"><h3 class="card-title">Still ahead today</h3><button class="btn btn-sm" data-view="weekly">Planner</button></div><div id="lv-plans"></div></div>
+      <div class="card"><div class="card-head"><h3 class="card-title">Still ahead today</h3><button class="btn btn-sm" data-view="plan">Planner</button></div><div id="lv-plans"></div></div>
     </div>
     <div class="grid-2">
       <div class="card"><div class="card-head"><h3 class="card-title">Heart</h3><button class="btn btn-sm" data-view="heart">Journal</button></div><div id="lv-heart"></div></div>
@@ -1305,7 +1391,7 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
   <button data-realm="body"><svg class="ic"><use href="#i-activity"/></svg>Body</button>
   <button data-realm="living"><svg class="ic"><use href="#i-sun"/></svg>Living</button>
 </nav>
-<button class="fab" id="fab-log" aria-label="Log time"><svg class="ic"><use href="#i-plus"/></svg>Log</button>
+<button class="fab" id="fab-log" aria-label="Log activity" title="Log activity"><svg class="ic"><use href="#i-plus"/></svg>Log</button>
 
 <!-- ============ SETTINGS & DATA ============ -->
 <dialog id="settings" class="sheet" aria-labelledby="settings-title">
@@ -1385,9 +1471,9 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
 
     <section class="set-sec">
       <h3>Tags</h3>
-      <div class="tag-list-head"><span>Tick the tags that count as <b>Walking with the Lord</b> time in Heart.</span></div>
+      <div class="tag-list-head"><span>Tick the tags that count as <b>Walking with the Lord</b> time. Tap <svg class="ic sm" style="vertical-align:-3px"><use href="#i-nest"/></svg> to nest a tag under another, as deep as you like (Truth Pursuit › Bible Reading › Old Testament): it's still tracked on its own and also counts toward every tag above it.</span></div>
       <div class="tag-list" id="tag-list"></div>
-      <form class="tag-add" id="tag-add"><input type="text" id="tag-add-input" placeholder="Add a new tag" autocomplete="off"><button class="btn" type="submit"><svg class="ic sm"><use href="#i-plus"/></svg>Add</button></form>
+      <form class="tag-add" id="tag-add"><input type="text" id="tag-add-input" placeholder="Add a new tag" autocomplete="off"><select id="tag-add-parent" aria-label="Where the new tag goes"></select><button class="btn" type="submit"><svg class="ic sm"><use href="#i-plus"/></svg>Add</button></form>
     </section>
 
 
@@ -2875,9 +2961,10 @@ function renderView() {
   const v = ui.view;
   if (v === 'log') renderLog();
   else if (v === 'weekly') renderWeekly();
+  else if (v === 'plan') renderPlan();
   else if (v === 'monthly') renderMonthly();
   else if (v === 'annual') renderAnnual();
-  if (v === 'log' || v === 'weekly') checkWeekBloom();
+  if (v === 'log' || v === 'weekly' || v === 'plan') checkWeekBloom();
   else {
     renderRecNotice();
     if (v === 'heart') renderHeart();
@@ -2899,11 +2986,11 @@ function renderAll() {
 
 function renderTagOptions() {
   const sel = $('#f-tag'), cur = sel.value;
-  sel.innerHTML = categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="__new__">+ New tag…</option>';
+  sel.innerHTML = tagOptions() + '<option value="__new__">+ New tag…</option>';
   if (cur && (categories.includes(cur) || cur === '__new__')) sel.value = cur;
   else { const last = lsRaw(LAST_TAG_KEY); if (categories.includes(last)) sel.value = last; }
   const flt = $('#log-filter'), fcur = flt.value;
-  flt.innerHTML = '<option value="ALL">All tags</option>' + categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  flt.innerHTML = '<option value="ALL">All tags</option>' + tagOptions();
   flt.value = categories.includes(fcur) ? fcur : 'ALL';
   toggleNewTagField();
 }
@@ -2921,7 +3008,7 @@ function renderLog() {
   $('#log-rel').textContent = `Week ${wom.n} of ${wom.month}`;
   const q = $('#log-search').value.trim().toLowerCase(), tag = $('#log-filter').value;
   const list = entries.filter(e => e.date >= first && e.date <= last)
-    .filter(e => tag === 'ALL' || e.tag === tag)
+    .filter(e => tag === 'ALL' || inTag(e.tag, tag))
     .filter(e => !q || [e.subject, e.description, e.tag, e.attendees, e.location].some(v => String(v || '').toLowerCase().includes(q)));
 
   const total = sum(list, e => e.totalMinutes);
@@ -3085,7 +3172,7 @@ function editEntry(id) {
   if (isSample(id)) return toast('That’s a sample entry. Hide sample data in Settings to get back to your own.', true);
   const en = store[id];
   if (!en || en.deleted) return;
-  const pop = ui.view !== 'log' || narrowScreen();
+  const pop = true;
   ui.editingId = id;
   $('#f-date').value = en.date;
   $('#f-subject').value = en.subject || '';
@@ -3224,7 +3311,7 @@ function renderWeekly() {
   $('#wk-cats').innerHTML = totals.length ? totals.map(([t, m]) => {
     const p = shown ? Math.round(m / shown * 100) : 0, hex = tagHex(t);
     return `<div><div class="catbar-top"><span class="catbar-name"><i style="background:${hex}"></i><span>${esc(t)}</span></span><span class="catbar-val">${fmtDur(m)}<em>${p}%</em></span></div>
-      <div class="track"><div style="width:${p}%;background:${hex}"></div></div></div>`;
+      <div class="track"><div style="width:${p}%;background:${hex}"></div></div>${activeLens() ? '' : kidLines(list, t, shown)}</div>`;
   }).join('') : '<p class="hint">Log activities to see how your week breaks down by tag.</p>';
 
   ui.planner = { list, days };
@@ -3402,7 +3489,7 @@ function confirmAll() {
 function adjustOcc(o) {
   const p = o.plan;
   if (isBodyTag(p.tag)) return openWorkout(null, occWorkoutPrefill(o));
-  const pop = ui.view !== 'log' || narrowScreen();
+  const pop = true;
   resetForm();
   ui.planEntryId = o.entryId;
   $('#f-date').value = o.date;
@@ -3487,7 +3574,7 @@ function openPlanForm(id, prefill = {}) {
   const tagSel = $('#p-tag');
   const opts = categories.slice();
   if (p && p.tag && !opts.includes(p.tag)) opts.push(p.tag);
-  tagSel.innerHTML = '<option value="">Choose later</option>' + opts.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  tagSel.innerHTML = '<option value="">Choose later</option>' + orderedTags(opts).map(t => tagOpt(t, opts)).join('');
   tagSel.value = p ? (p.tag || '') : (categories.includes(lsRaw(LAST_TAG_KEY)) ? lsRaw(LAST_TAG_KEY) : '');
   $('#p-cal-note').classList.toggle('hidden', !fromCal);
   $('#p-editable').classList.toggle('input-disabled', fromCal);
@@ -3579,7 +3666,7 @@ function renderMonthly() {
     makeChart('moDonut', 'mo-donut', null);
     box.innerHTML = '<div class="chart-empty">No entries this month</div>';
   }
-  $('#mo-table').innerHTML = tagTable(lensed, 'No entries this month');
+  $('#mo-table').innerHTML = activeLens() ? tagTable(lensed, 'No entries this month') : nestedTagTable(list, 'No entries this month');
   const nDays = new Date(y, m + 1, 0).getDate(), mDays = Array.from({ length: nDays }, (_, i) => `${prefix}${pad(i + 1)}`);
   const tIso = todayISO(), moLast = tIso.startsWith(prefix) ? Number(tIso.slice(8, 10)) - 1 : tIso < prefix ? -1 : nDays - 1;
   accumChart('moAccum', 'mo-accum', lensed, mDays, e => e.date, mDays.map((_, i) => String(i + 1)), moLast);
@@ -3657,7 +3744,7 @@ function renderAnnual() {
   });
 
   const yrLensed = lens(list);
-  $('#yr-table').innerHTML = tagTable(yrLensed, 'No entries this year');
+  $('#yr-table').innerHTML = activeLens() ? tagTable(yrLensed, 'No entries this year') : nestedTagTable(list, 'No entries this year');
   accumChart('yrAccum', 'yr-accum', yrLensed, MONTHS.map((_, i) => i), e => parseInt(String(e.date).slice(5, 7), 10) - 1, MONTHS, lastMonth);
 }
 
@@ -3677,18 +3764,22 @@ function openSettings(highlightSync = false) {
   if (!d.open) d.showModal();
 }
 function renderTagManager() {
-  $('#tag-list').innerHTML = categories.map(cat => {
-    const n = realEntries().filter(e => e.tag === cat).length;
-    return `<div class="tag-row"><label class="walk-check" title="Counts as Walking with the Lord"><input type="checkbox" data-walktag="${esc(cat)}"${isWalk(cat) ? ' checked' : ''} aria-label="${esc(cat)} counts as Walking with the Lord"></label><i style="background:${tagHex(cat)}"></i><span class="name">${esc(cat)}</span><span class="count">${plural(n, 'entry', 'entries')}</span>
+  const par = $('#tag-add-parent');
+  if (par) { const cur = par.value; par.innerHTML = '<option value="">Top level</option>' + orderedTags().map(c => `<option value="${esc(c)}">${'\u2003'.repeat(tagDepth(c))}Under ${esc(shortTag(c))}</option>`).join(''); par.value = categories.includes(cur) ? cur : ''; }
+  $('#tag-list').innerHTML = orderedTags().map(cat => {
+    const n = realEntries().filter(e => e.tag === cat).length, p = tagParent(cat), src = walkSource(cat), viaParent = src && src !== cat ? src : null;
+    return `<div class="tag-row${p ? ' kid' : ''}" style="--depth:${tagDepth(cat)}"><label class="walk-check" title="${viaParent ? 'Counts through ' + esc(shortTag(viaParent)) : 'Counts as Walking with the Lord'}"><input type="checkbox" data-walktag="${esc(cat)}"${isWalk(cat) ? ' checked' : ''}${viaParent ? ' disabled' : ''} aria-label="${esc(cat)} counts as Walking with the Lord"></label>${p ? '<span class="kid-arrow">↳</span>' : ''}<i style="background:${tagHex(cat)}"></i><span class="name">${esc(cat)}${tagKids(cat).length ? `<em class="kid-count">${tagKids(cat).length} nested</em>` : ''}</span><span class="count">${plural(n, 'entry', 'entries')}</span>
+      <button class="btn-icon" data-nesttag="${esc(cat)}" title="Nest under another tag" aria-label="Nest ${esc(cat)} under another tag">${icon('nest', 'sm')}</button>
       <button class="btn-icon" data-edittag="${esc(cat)}" title="Rename tag" aria-label="Rename tag ${esc(cat)}">${icon('pencil', 'sm')}</button>
       <button class="btn-icon danger" data-deltag="${esc(cat)}" title="Delete tag" aria-label="Delete tag ${esc(cat)}">${icon('trash', 'sm')}</button></div>`;
   }).join('') || '<div class="tag-row"><span class="name" style="color:var(--faint)">No tags yet</span></div>';
 }
-function addTag(name) {
+function addTag(name, parent = '') {
   name = name.trim();
   if (!name) return;
   if (categories.includes(name)) return toast('That tag already exists.', true);
   categories.push(name);
+  if (parent && categories.includes(parent)) setTagParent(name, parent);
   queueOp({ type: 'categories', categories: [name] });
   persistLocal();
   renderAll(); renderTagManager();
@@ -3709,6 +3800,7 @@ async function deleteTag(tag) {
   }
   used.forEach(e => localUpsert({ ...store[e.id], tag: target }));
   categories = others;
+  dropFromParents(tag);
   queueOp({ type: 'removeCategory', category: tag });
   if ($('#log-filter').value === tag) $('#log-filter').value = 'ALL';
   if (lsRaw(LAST_TAG_KEY) === tag) lsDel(LAST_TAG_KEY);
@@ -3732,6 +3824,7 @@ async function renameTag(oldName) {
   planList().filter(p => p.tag === oldName).forEach(p => localPlanUpsert({ ...p, tag: nn }));
   const colors = lsGet(TAG_COLOR_KEY, {}) || {}; colors[nn] = hex; delete colors[oldName]; lsSet(TAG_COLOR_KEY, colors);
   if (walk.includes(oldName)) saveCfg({ walkTags: walk.map(t => t === oldName ? nn : t) });
+  renameInParents(oldName, nn);
   if (lsRaw(LAST_TAG_KEY) === oldName) lsRawSet(LAST_TAG_KEY, nn);
   if (lsRaw(HT_TAG_KEY) === oldName) lsRawSet(HT_TAG_KEY, nn);
   if ($('#log-filter').value === oldName) $('#log-filter').value = 'ALL';
@@ -4036,15 +4129,16 @@ function bindEvents() {
     toast(on ? 'Auto-log is on. Plans are logged for you when they end.' : 'Auto-log is off. Confirm plans yourself.');
     syncNow();
   });
-  $('#tag-list').addEventListener('click', e => { const b = e.target.closest('[data-deltag]'); if (b) deleteTag(b.dataset.deltag); const r = e.target.closest('[data-edittag]'); if (r) renameTag(r.dataset.edittag); });
+  $('#tag-list').addEventListener('click', e => { const nb = e.target.closest('[data-nesttag]'); if (nb) return nestTag(nb.dataset.nesttag); const b = e.target.closest('[data-deltag]'); if (b) deleteTag(b.dataset.deltag); const r = e.target.closest('[data-edittag]'); if (r) renameTag(r.dataset.edittag); });
   $('#tag-list').addEventListener('change', e => {
     const box = e.target.closest('[data-walktag]'); if (!box) return;
-    const list = $$('#tag-list [data-walktag]').filter(x => x.checked).map(x => x.dataset.walktag);
+    const list = $$('#tag-list [data-walktag]').filter(x => x.checked && !x.disabled).map(x => x.dataset.walktag);
     saveCfg({ walkTags: list });
     toast(box.checked ? `“${box.dataset.walktag}” counts as Walking with the Lord.` : `“${box.dataset.walktag}” no longer counts as Walking with the Lord.`);
+    renderTagManager();
     if (ui.view === 'heart' || ui.view === 'heart-trends') renderView();
   });
-  $('#tag-add').addEventListener('submit', e => { e.preventDefault(); const i = $('#tag-add-input'); addTag(i.value); i.value = ''; });
+  $('#tag-add').addEventListener('submit', e => { e.preventDefault(); const i = $('#tag-add-input'); addTag(i.value, $('#tag-add-parent').value); i.value = ''; });
   $('#exp-csv').addEventListener('click', exportCSV);
   $('#exp-json').addEventListener('click', exportJSON);
   $('#imp-json').addEventListener('change', importJSON);
@@ -4078,7 +4172,7 @@ function bindEvents() {
 const REC_KEY = 'ts_recs_v1', REALM_VIEW_KEY = 'ts_realm_views_v1', HT_TAG_KEY = 'ts_ht_tag_v2';
 const REC_MIN_VERSION = 7;
 const REALMS = {
-  spirit: { label: 'Spirit', views: [['log', 'Daily log', 'calendar'], ['weekly', 'Weekly', 'week'], ['monthly', 'Monthly', 'pie'], ['annual', 'Annual', 'trend']] },
+  spirit: { label: 'Spirit', views: [['plan', 'Planner', 'calendar'], ['log', 'Daily log', 'list'], ['weekly', 'Weekly', 'week'], ['monthly', 'Monthly', 'pie'], ['annual', 'Annual', 'trend']] },
   heart: { label: 'Heart', views: [['heart', 'Journal', 'pen'], ['heart-trends', 'Trends', 'trend']] },
   body: { label: 'Body', views: [['body', 'Today', 'food'], ['training', 'Training', 'target'], ['history', 'History', 'list'], ['body-trends', 'Trends', 'trend']] }
 };
@@ -4164,7 +4258,7 @@ function walkTags() {
   const r = recs.bodycfg && !recs.bodycfg.deleted ? recs.bodycfg.walkTags : null;
   return Array.isArray(r) ? r.filter(t => categories.includes(t)) : ['PTL', 'TP', 'PM', 'LD'].map(findTag).filter(Boolean);
 }
-const isWalk = tag => walkTags().includes(tag);
+const isWalk = tag => !!walkSource(tag);
 const hasText = j => j && ['dealings', 'operating', 'calling'].some(k => String(j[k] || '').trim());
 
 /* --------------------------- Body config --------------------------- */
@@ -4320,14 +4414,14 @@ function renderHeartTrends() {
   const rs = recList('conscience').filter(r => r.date >= first && r.date <= last);
   const js = recList('journal').filter(j => j.date >= first && j.date <= last && hasText(j));
   const sel = $('#ht-tag'), want = lsRaw(HT_TAG_KEY) || 'ALL';   // default: all Walking with the Lord tags
-  sel.innerHTML = '<option value="ALL">All Walking with the Lord time</option>' + categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sel.innerHTML = '<option value="ALL">All Walking with the Lord time</option>' + tagOptions();
   sel.value = categories.includes(want) ? want : 'ALL';
   const tag = sel.value, tagLabel = tag === 'ALL' ? 'Walking with the Lord' : tag.replace(/\s*\([^)]*\)\s*$/, '');
   const byDay = {}; rs.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
   Object.values(byDay).forEach(a => a.sort((x, y) => String(x.time).localeCompare(String(y.time))));
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
   const dayAvg = dates.map(d => byDay[d] ? +avg(byDay[d].map(r => r.level)).toFixed(2) : null);
-  const spirit = dates.map(d => sum(entries.filter(e => e.date === d && (tag === 'ALL' ? isWalk(e.tag) : e.tag === tag)), e => e.totalMinutes));
+  const spirit = dates.map(d => sum(entries.filter(e => e.date === d && (tag === 'ALL' ? isWalk(e.tag) : inTag(e.tag, tag))), e => e.totalMinutes));
   const readDays = Object.keys(byDay), all = rs.map(r => r.level), avgAll = all.length ? avg(all) : 0;
   const peaceDays = readDays.filter(d => byDay[d].some(r => r.level >= 4)).length;
   const restored = readDays.filter(d => byDay[d][0].level <= 2 && byDay[d][byDay[d].length - 1].level >= 4).length;
@@ -4791,7 +4885,7 @@ function openWorkout(id, prefill = {}) {
   const woTag = w ? (w.tag !== undefined ? w.tag : '') : (prefill.tag !== undefined ? prefill.tag : bodyLifeTag());
   const tagOpts = categories.slice(); if (woTag && !tagOpts.includes(woTag)) tagOpts.push(woTag);
   if (!tagOpts.includes(bodyLifeTag())) tagOpts.unshift(bodyLifeTag());
-  $('#wo-tag').innerHTML = tagOpts.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') + '<option value="">None (keep off the timesheet)</option>';
+  $('#wo-tag').innerHTML = orderedTags(tagOpts).map(t => tagOpt(t, tagOpts)).join('') + '<option value="">None (keep off the timesheet)</option>';
   $('#wo-tag').value = woTag;
   woTagHint();
   $('#wo-min').value = w && w.minutes ? w.minutes : (prefill.minutes || '');
@@ -5469,7 +5563,7 @@ const activeLens = () => chartViews().find(v => v.id === lsRaw(LENS_KEY)) || nul
 function lens(list) {
   Object.keys(LENS_HEX).forEach(k => delete LENS_HEX[k]);
   const v = activeLens();
-  if (!v) return list;
+  if (!v) return rollUp(list);
   const map = {};
   v.groups.forEach((g, i) => {
     const hex = g.color || (g.tags[0] ? tagHex(g.tags[0]) : LENS_PALETTE[i % LENS_PALETTE.length]);
@@ -5479,7 +5573,7 @@ function lens(list) {
   if (v.rest === 'other') LENS_HEX.Other = '#9b968a';
   const out = [];
   list.forEach(e => {
-    const g = map[e.tag];
+    const g = map[e.tag] || map[tagAncestors(e.tag).find(a => map[a])];
     if (g) out.push({ ...e, tag: g });
     else if (v.rest === 'other') out.push({ ...e, tag: 'Other' });
     else if (v.rest !== 'hide') out.push(e);
@@ -5555,7 +5649,7 @@ function renderLensEditor() {
     ${L.groups.map((g, gi) => `<div class="lens-group">
       <div class="lens-group-head"><input type="text" data-lens-gname="${gi}" value="${esc(g.name)}" aria-label="Group name" placeholder="Group name">
         <button type="button" class="btn-icon danger" data-lens-gdel="${gi}" aria-label="Remove group">${icon('trash', 'sm')}</button></div>
-      <div class="lens-tags">${categories.map(t => {
+      <div class="lens-tags">${orderedTags().map(t => {
         const mine = owner[t] === gi, other = owner[t] !== undefined && !mine;
         return `<button type="button" class="lens-tag${mine ? ' on' : ''}${other ? ' taken' : ''}" data-lens-tag="${gi}" data-tag="${esc(t)}" style="--c:${tagHex(t)}" title="${other ? 'In “' + esc(L.groups[owner[t]].name) + '”; tap to move it here' : ''}"><i></i>${esc(t)}</button>`;
       }).join('')}</div></div>`).join('')}
@@ -5669,7 +5763,7 @@ const TOUR = [
   { view: 'weekly', target: '.lens-bar', before: () => lsRawSet(LENS_KEY, ''), title: 'Chart views', text: 'Group tags for the charts only, such as Bible reading and Campus Work under “Truth Pursuit”. Your tags never change. A sample view is here for the tour; make your own with “Edit views”.' },
   { view: 'weekly', target: '.grid-2:has(#wk-pie)', before: () => lsRawSet(LENS_KEY, 'sample_view'), title: 'A sample view in action', text: 'With “Truth Pursuit (sample)” chosen, Truth Pursuit and Campus Work count together, so do the shepherding and meeting tags, and everything else becomes “Other”. The pie and the daily bars both follow the view.' },
   { view: 'monthly', target: '.card:has(#mo-accum)', before: () => lsRawSet(LENS_KEY, 'sample_view'), title: 'Hours adding up', text: 'Monthly and Annual show how each group’s hours accumulate. Tap “By tag” any time to go back to the normal view.' },
-  { view: 'weekly', target: '.planner-scroll', title: 'The weekly planner', text: 'Tap an empty time in the past to log it, or in the future to make a plan. Plans can repeat weekly and appear in your Google Calendar, with a Join button for Zoom links.' },
+  { view: 'plan', target: '.planner-scroll', before: () => { ui.planMode = 'week'; }, title: 'The planner', text: 'Tap an empty time in the past to log it, or in the future to make a plan. Plans can repeat weekly and appear in your Google Calendar, with a Join button for Zoom links.' },
   { view: 'annual', target: '.track.lg', title: 'The year at a glance', text: 'Your yearly outlook grows like a vine toward your goal. Monthly and Annual pages also show accumulated hours as line charts.' },
   { view: 'heart', target: '.journal-card', title: 'Heart journal', text: 'A new question each day for your dealings, what God is operating, and what He is calling out in you, with an example under each. Write only as you sense to.' },
   { view: 'heart', target: '#hc-scale', title: 'Your conscience', text: 'From Dirty Feet to Enjoyment, each step with its verse. Take a reading as often as you like, for example before and after you confess.' },
@@ -5987,8 +6081,8 @@ function plannerPager(days) {
 }
 function plannerNav(dir) {
   const s = ui.plStart + dir * 3;
-  if (s < 0) { ui.sumWeek--; ui.plStartNext = 4; renderWeekly(); }
-  else if (s > 4) { ui.sumWeek++; ui.plStartNext = 0; renderWeekly(); }
+  if (s < 0) { ui.sumWeek--; ui.plStartNext = 4; renderView(); }
+  else if (s > 4) { ui.sumWeek++; ui.plStartNext = 0; renderView(); }
   else { ui.plStart = s; renderPlanner(); }
 }
 
@@ -6111,7 +6205,8 @@ function dpPick(iso) {
     ui.sumWeek = weekOffsetFor(iso);
     const idx = weekDays(ui.sumWeek).findIndex(d => isoDate(d) === iso);
     ui.plWeekKey = null; ui.plStartNext = Math.max(0, Math.min(4, idx - 1));
-    return renderWeekly();
+    if (ui.view === 'plan') { ui.planMode = 'week'; lsRawSet(PLAN_MODE_KEY, 'week'); }
+    return renderView();
   }
   ui.logWeek = weekOffsetFor(iso); renderLog();
   const day = document.querySelector(`#view-log .day[data-day="${iso}"]`);
@@ -6261,6 +6356,202 @@ function bindBodyConfirm() {
   });
 }
 
+/* ------------------------------ Nested tags ------------------------------ */
+// Any tag can sit under another tag, as deep as you like (Truth Pursuit › Bible Reading › Old Testament).
+// Entries keep their own tag, so each is tracked on its own, and its time also counts toward every tag above it
+// in totals, charts, filters and the Walking with the Lord goal. The nesting is saved with your settings
+// (synced through the Records sheet), so the backend script is unchanged.
+const TOP_LABEL = 'Top level (not nested)';
+function tagParentsMap() { const m = cfg().tagParents; return m && typeof m === 'object' ? m : {}; }
+// Every tag above this one, nearest first. A broken or looping chain is cut where it breaks.
+function tagAncestors(t) {
+  const m = tagParentsMap(), out = [], seen = new Set([t]);
+  let cur = m[t];
+  while (cur && categories.includes(cur) && !seen.has(cur)) { out.push(cur); seen.add(cur); cur = m[cur]; }
+  return out;
+}
+const tagParent = t => tagAncestors(t)[0] || null;
+const tagDepth = t => tagAncestors(t).length;
+const tagKids = p => categories.filter(c => tagParent(c) === p);
+function tagDescendants(p) { const out = []; tagKids(p).forEach(k => { out.push(k, ...tagDescendants(k)); }); return out; }
+const topTag = t => { const a = tagAncestors(t); return a.length ? a[a.length - 1] : t; };
+const inTag = (entryTag, want) => entryTag === want || tagAncestors(entryTag).includes(want);
+const shortTag = t => String(t).replace(/\s*\([^)]*\)\s*$/, '');
+const tagPath = t => [...tagAncestors(t).reverse(), t].map(shortTag).join(' › ');
+// The tree in your order: each tag followed by everything nested under it
+function orderedTags(list = categories) {
+  const out = [], inList = new Set(list);
+  const walk = t => { out.push(t); list.filter(k => tagParent(k) === t).forEach(walk); };
+  list.filter(t => !tagAncestors(t).some(a => inList.has(a))).forEach(walk);
+  return out;
+}
+const indentOf = (t, list = categories) => tagAncestors(t).filter(a => list.includes(a)).length;
+const tagOpt = (t, list = categories) => { const d = indentOf(t, list); return `<option value="${esc(t)}">${d ? ' '.repeat(d) + '↳ ' : ''}${esc(t)}</option>`; };
+const tagOptions = (list = categories) => orderedTags(list).map(t => tagOpt(t, list)).join('');
+// Roll every tag up into its top-level tag (used by the default "By tag" charts, so nothing is counted twice)
+const rollUp = list => list.map(e => { const t = topTag(e.tag); return t !== e.tag ? { ...e, tag: t } : e; });
+// Nearest tag (itself or above) that's ticked as Walking with the Lord
+const walkSource = t => [t, ...tagAncestors(t)].find(x => walkTags().includes(x)) || null;
+
+function setTagParent(tag, parent) {
+  const m = { ...tagParentsMap() };
+  if (parent) m[tag] = parent; else delete m[tag];
+  saveCfg({ tagParents: m });
+}
+async function nestTag(tag) {
+  const below = new Set(tagDescendants(tag));
+  const parents = orderedTags().filter(c => c !== tag && !below.has(c));
+  if (!parents.length) return toast('Add another tag first.', true);
+  const cur = tagParent(tag);
+  const label = c => ' '.repeat(tagDepth(c)) + (tagDepth(c) ? '↳ ' : '') + c;
+  const opts = [TOP_LABEL, ...parents.map(label)];
+  const back = Object.fromEntries(parents.map(c => [label(c), c]));
+  const pick = await ask({ title: `Nest “${shortTag(tag)}” under…`,
+    message: `Its time still shows on its own, and it also counts toward every tag above it.${below.size ? ` The ${below.size === 1 ? 'tag' : below.size + ' tags'} nested under it move${below.size === 1 ? 's' : ''} with it.` : ''}`,
+    options: cur ? [label(cur), ...opts.filter(o => o !== label(cur))] : opts, confirmText: 'Save' });
+  if (pick == null) return;
+  const parent = pick === TOP_LABEL ? null : back[pick];
+  if (parent === cur) return;
+  setTagParent(tag, parent);
+  renderAll(); renderTagManager();
+  toast(parent ? `${tagPath(tag)}` : `“${shortTag(tag)}” is a top-level tag again.`);
+}
+function renameInParents(oldName, nn) {
+  const m = tagParentsMap(); let changed = false; const out = {};
+  Object.entries(m).forEach(([k, v]) => { const k2 = k === oldName ? nn : k, v2 = v === oldName ? nn : v; if (k2 !== k || v2 !== v) changed = true; out[k2] = v2; });
+  if (changed) saveCfg({ tagParents: out });
+}
+// Deleting a tag: whatever was nested under it moves up to its parent (or to the top level).
+function dropFromParents(tag) {
+  const m = tagParentsMap(); if (!Object.entries(m).some(([k, v]) => k === tag || v === tag)) return;
+  const up = m[tag], out = {};
+  Object.entries(m).forEach(([k, v]) => { if (k === tag) return; if (v === tag) { if (up) out[k] = up; } else out[k] = v; });
+  saveCfg({ tagParents: out });
+}
+// Time under a tag: its own entries plus everything nested below it
+function treeTotals(list) {
+  const own = {}, all = {};
+  list.forEach(e => {
+    const t = e.tag || 'Untagged';
+    (own[t] = own[t] || { mins: 0, count: 0 }); own[t].mins += e.totalMinutes; own[t].count++;
+    [t, ...tagAncestors(t)].forEach(a => { (all[a] = all[a] || { mins: 0, count: 0 }); all[a].mins += e.totalMinutes; all[a].count++; });
+  });
+  return { own, all };
+}
+// Tree table: each tag's total (including what's nested under it), with nested tags indented below.
+function nestedTagTable(list, emptyText) {
+  const total = sum(list, e => e.totalMinutes);
+  if (!list.length) return `<div class="chart-empty" style="height:140px">${emptyText}</div>`;
+  const { own, all } = treeTotals(list);
+  const row = (tag, d, depth, label, bold) => {
+    const p = total ? Math.round(d.mins / total * 100) : 0, hex = tagHex(tag);
+    return `<tr class="${depth ? 'tag-kid' : ''}" style="--depth:${depth}"><td><div class="tag-cell">${depth ? '<span class="kid-arrow">↳</span>' : ''}<i style="background:${hex}"></i>${esc(label || tag)}</div></td>
+      <td class="num">${d.count}</td><td class="num">${bold ? `<b>${fmtDur(d.mins)}</b>` : fmtDur(d.mins)}</td>
+      <td class="share"><div class="share-cell"><div class="track"><div style="width:${p}%;background:${hex}"></div></div><span>${p}%</span></div></td></tr>`;
+  };
+  const branch = (tag, depth) => {
+    const kids = tagKids(tag).filter(k => all[k]).sort((a, b) => all[b].mins - all[a].mins);
+    let html = row(tag, all[tag], depth, null, depth === 0);
+    if (kids.length) {
+      html += kids.map(k => branch(k, depth + 1)).join('');
+      if (own[tag]) html += row(tag, own[tag], depth + 1, `${shortTag(tag)} (general)`);
+    }
+    return html;
+  };
+  const tops = Object.keys(all).filter(t => !tagParent(t) || !all[tagParent(t)]).sort((a, b) => all[b].mins - all[a].mins);
+  return `<table class="table"><thead><tr><th>Tag</th><th class="num">Entries</th><th class="num">Time</th><th class="share">Share</th></tr></thead><tbody>
+    ${tops.map(t => branch(t, 0)).join('')}</tbody></table>`;
+}
+// Indented lines under a top-level tag in the weekly "Where the time went" list
+function kidLines(list, top, shown) {
+  const { own, all } = treeTotals(list);
+  const lines = [];
+  const walk = (tag, depth) => {
+    const kids = tagKids(tag).filter(k => all[k]).sort((a, b) => all[b].mins - all[a].mins);
+    if (!kids.length) return;
+    kids.forEach(k => { lines.push([k, all[k].mins, depth]); walk(k, depth + 1); });
+    if (own[tag]) lines.push([tag, own[tag].mins, depth, `${shortTag(tag)} (general)`]);
+  };
+  walk(top, 0);
+  if (!lines.length) return '';
+  return `<div class="catkids">${lines.map(([t, m, d, label]) => `<div style="--depth:${d}"><span><span class="kid-arrow">↳</span><i style="background:${tagHex(t)}"></i>${esc(label || t)}</span><span>${fmtDur(m)}<em>${shown ? Math.round(m / shown * 100) : 0}%</em></span></div>`).join('')}</div>`;
+}
+
+/* ------------------------------ Planner tab ------------------------------ */
+// The planner has its own Spirit tab, with a Week (time grid) and a Month (calendar) view.
+const PLAN_MODE_KEY = 'ts_plan_mode_v1';
+const planMode = () => ui.planMode || (lsRaw(PLAN_MODE_KEY) === 'month' ? 'month' : 'week');
+function setPlanMode(m) { ui.planMode = m; lsRawSet(PLAN_MODE_KEY, m); renderPlan(); }
+function planMonthNow() { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth() }; }
+function renderPlan() {
+  const mode = planMode();
+  $$('[data-plmode]').forEach(b => { b.classList.toggle('on', b.dataset.plmode === mode); b.setAttribute('aria-pressed', b.dataset.plmode === mode); });
+  $('#pl-week').classList.toggle('hidden', mode !== 'week');
+  $('#pl-month').classList.toggle('hidden', mode !== 'month');
+  $('.pl-tip').classList.toggle('hidden', mode === 'month');
+  const pick = $('#view-plan .dp-btn span'); if (pick) pick.textContent = mode === 'month' ? 'This month' : 'This week';
+  if (mode === 'month') return renderPlanMonth();
+  const days = weekDays(ui.sumWeek), first = isoDate(days[0]), last = isoDate(days[6]);
+  $('#pl-rel').textContent = relWeek(ui.sumWeek);
+  $('#pl-range').textContent = fmtRange(days[0], days[6]);
+  ui.planner = { list: entries.filter(e => e.date >= first && e.date <= last), days };
+  renderPlanner();
+}
+function planStep(dir) {
+  if (planMode() === 'month') {
+    const pm = ui.planMonth || planMonthNow(); let m = pm.m + dir, y = pm.y;
+    if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
+    ui.planMonth = { y, m };
+  } else { ui.sumWeek += dir; ui.plWeekKey = null; }
+  renderPlan();
+}
+function planOpenWeekOf(iso) {
+  ui.sumWeek = weekOffsetFor(iso);
+  const idx = weekDays(ui.sumWeek).findIndex(d => isoDate(d) === iso);
+  ui.plWeekKey = null; ui.plStartNext = Math.max(0, Math.min(4, idx - 1));
+  ui.planMode = 'week'; lsRawSet(PLAN_MODE_KEY, 'week');
+  renderPlan();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function renderPlanMonth() {
+  const { y, m } = ui.planMonth || (ui.planMonth = planMonthNow());
+  const now = planMonthNow(), diff = (y - now.y) * 12 + (m - now.m);
+  $('#pl-rel').textContent = diff === 0 ? 'This month' : diff === -1 ? 'Last month' : diff === 1 ? 'Next month' : diff < 0 ? `${-diff} months ago` : `In ${diff} months`;
+  $('#pl-range').textContent = `${MONTHS_LONG[m]} ${y}`;
+  const ws = weekStartDay(), first = new Date(y, m, 1), lead = (first.getDay() - ws + 7) % 7;
+  const start = new Date(y, m, 1 - lead), inMonth = new Date(y, m + 1, 0).getDate();
+  const weeks = Math.ceil((lead + inMonth) / 7), n = weeks * 7;
+  const days = Array.from({ length: n }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+  const from = isoDate(days[0]), to = isoDate(days[n - 1]), today = todayISO();
+  const ents = entries.filter(e => e.date >= from && e.date <= to);
+  const occs = occurrencesBetween(from, to).filter(o => o.status === 'due' || o.status === 'upcoming');
+  occs.forEach(o => { ui.occMap[o.entryId] = o; });
+  const heads = Array.from({ length: 7 }, (_, i) => `<div class="pm-dow">${DAY_NAMES[(i + ws) % 7]}</div>`).join('');
+  const cells = days.map(d => {
+    const iso = isoDate(d), other = d.getMonth() !== m;
+    const items = [
+      ...ents.filter(e => e.date === iso).map(e => ({ kind: 'log', t: e.startTime || '', title: e.subject, tag: e.tag, mins: e.totalMinutes })),
+      ...occs.filter(o => o.date === iso).map(o => ({ kind: o.status === 'due' ? 'due' : 'plan', t: o.plan.startTime, title: o.plan.title, tag: o.plan.tag, mins: o.mins }))
+    ].sort((a, b) => (a.t || '99').localeCompare(b.t || '99'));
+    const logged = sum(items.filter(i => i.kind === 'log'), i => i.mins);
+    const shown = items.slice(0, 3);
+    const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    return `<button type="button" class="pm-day${other ? ' other' : ''}${iso === today ? ' today' : ''}${iso < today ? ' past' : ''}" data-pmday="${iso}" aria-label="${label}: ${plural(items.length, 'item', 'items')}. Open this week">
+      <span class="pm-top"><span class="pm-num">${d.getDate()}</span>${logged ? `<span class="pm-hrs">${hrs(logged)}h</span>` : ''}</span>
+      <span class="pm-items">${shown.map(i => `<span class="pm-it ${i.kind}" style="--c:${i.tag ? tagHex(i.tag) : '#9b968a'}"><i></i><span>${i.t ? `<b>${fmtTime(i.t).replace(':00', '').replace(' ', '').toLowerCase()}</b> ` : ''}${esc(i.title)}</span></span>`).join('')}
+      ${items.length > 3 ? `<span class="pm-more">+${items.length - 3} more</span>` : ''}</span>
+    </button>`;
+  }).join('');
+  $('#pm-grid').innerHTML = `<div class="pm-head">${heads}</div><div class="pm-body" style="--weeks:${weeks}">${cells}</div>`;
+}
+function bindPlanView() {
+  document.addEventListener('click', e => {
+    const mb = e.target.closest('[data-plmode]'); if (mb) return setPlanMode(mb.dataset.plmode);
+    const st = e.target.closest('[data-plstep]'); if (st) return planStep(+st.dataset.plstep);
+    const day = e.target.closest('[data-pmday]'); if (day) return planOpenWeekOf(day.dataset.pmday);
+  });
+}
+
 /* ============================ Start ============================ */
 function init() {
   loadLocalState();
@@ -6275,6 +6566,7 @@ function init() {
   bindTour();
   bindLiving();
   bindDatePicker();
+  bindPlanView();
   bindBodyConfirm();
   ['#wo-tag', '#wo-min'].forEach(s => $(s).addEventListener('input', woTagHint)); $('#wo-tag').addEventListener('change', woTagHint);
   renderTagOptions();
