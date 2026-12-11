@@ -261,7 +261,7 @@ label.q small { display: block; font-weight: 400; color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="preview-bar"><b>Preview.</b> Scripture, footnotes and ministry passages are real, from your Recovery Version and Library sites. AI answers and saving to your sheet come later. Course list from the FTTA-OL course page; lessons are built from your Library in the FTTA-OL weekly pattern. LSM Webcast links need your own subscription.</div>
+<div class="preview-bar"><b>Preview.</b> Scripture, footnotes and ministry passages are real, from your Recovery Version and Library sites. AI answers and saving to your sheet come later. Courses follow the 30 FTTA-OL course overviews, eight weeks each; readings are ministry from your Library. LSM Webcast links need your own subscription.</div>
 <div class="shell">
   <aside class="side">
     <div class="brand"><b>Daily Training</b><span>The Word and the ministry</span></div>
@@ -274,7 +274,7 @@ label.q small { display: block; font-weight: 400; color: var(--muted); }
     <!-- TODAY -->
     <section class="view" id="v-today">
       <div class="head">
-        <div><p class="eyebrow" id="t-term"></p><h1 id="t-date"></h1><p class="sub">Seven sessions today, about 2½ hours in all. Take them in order or as your day allows.</p></div>
+        <div><p class="eyebrow" id="t-term"></p><h1 id="t-date"></h1><p class="sub">Today’s sessions, about 2½ hours in all. Take them in order or as your day allows.</p></div>
         <span class="chip"><b id="t-done">0 of 7</b> sessions done</span>
       </div>
       <div class="grid">
@@ -328,7 +328,7 @@ label.q small { display: block; font-weight: 400; color: var(--muted); }
 
     <!-- CURRICULUM -->
     <section class="view" id="v-curriculum">
-      <div class="head"><div><p class="eyebrow">Curriculum · FTTA-OL</p><h1>Your course map</h1><p class="sub">The FTTA-OL courses, grouped as on its <a href="https://onlineftta.org/mod/page/view.php?id=13501" target="_blank" rel="noopener">course page</a>, with books from your Library for each one.</p></div></div>
+      <div class="head"><div><p class="eyebrow">Curriculum · FTTA-OL</p><h1>Your course map</h1><p class="sub">The 30 FTTA-OL courses, grouped as on its <a href="https://onlineftta.org/mod/page/view.php?id=13501" target="_blank" rel="noopener">course page</a>, with the books each course overview lists.</p></div></div>
       <div class="card" id="c-now"></div>
       <div class="card" style="margin-top:22px">
         <h3>Pace</h3>
@@ -458,15 +458,22 @@ const mrToday = MR[dayIndex % 7];
 const curChapter = () => store.get('course_ch_' + CUR.code, 8);
 const MEMORY = [['joh', 15, 5, 5], ['gal', 2, 20, 20], ['col', 3, 4, 4], ['eph', 3, 16, 17], ['2co', 3, 18, 18], ['rom', 8, 2, 2]];
 
-const SESSIONS = [
+const BASE_SESSIONS = [
   { id: 'mr', t: 'Morning revival', m: '20 min', d: () => `${mrToday.focus} · ${(ABBR[mrToday.b])} ${mrToday.c}:${mrToday.v[0]}${mrToday.v[1] !== mrToday.v[0] ? '–' + mrToday.v[1] : ''}` },
   { id: 'bible', t: 'Bible reading', m: '30 min', d: () => OT.length ? `${BOOK[OT[dayIndex % OT.length][0]].name} ${OT[dayIndex % OT.length][1]} · ${BOOK[NT[dayIndex % NT.length][0]].name} ${NT[dayIndex % NT.length][1]}` : 'Old and New Testament' },
-  { id: 'truth', t: 'Course lesson', m: '45 min', d: () => LIBC ? `${CUR.code} · Lesson ${curChapter()}: ${LIBC.byId[CUR.book].toc[curChapter() - 1]}` : `${CUR.code} · The Triune God’s Revelation and His Move` },
   { id: 'study', t: 'Personal study', m: '25 min', d: () => 'Outline and key points' },
   { id: 'character', t: 'Character', m: '10 min', d: () => 'This week: faithfulness' },
   { id: 'service', t: 'Practical service', m: '20 min', d: () => 'Prepare a two-minute testimony' },
   { id: 'review', t: 'Evening review', m: '15 min', d: () => 'Seven questions to close the day' }
 ];
+let SESSIONS = BASE_SESSIONS;
+function buildSessions() {
+  const E = enrolls(), out = BASE_SESSIONS.slice();
+  const cs = E.length ? E.map(e => ({ id: 'c_' + e.code, t: E.length > 1 ? `Course lesson · ${e.code}` : 'Course lesson', m: '45 min',
+    d: () => `${e.code} · Week ${curWeek(e)}${CRS ? ': ' + CRS[e.code].w[curWeek(e) - 1].t.join(' · ') : ''}${weekRaw(e) < 1 ? ' (starts ' + fmtDate(e.start) + ')' : ''}` }))
+    : [{ id: 'truth', t: 'Course lesson', m: '45 min', d: () => 'Choose a course to begin' }];
+  out.splice(2, 0, ...cs); SESSIONS = out;
+}
 const doneMap = () => store.get('done', {});
 const isDone = (id, k = TKEY) => !!(doneMap()[k] || {})[id];
 function setDone(id, on = true) { const m = doneMap(); m[TKEY] = m[TKEY] || {}; m[TKEY][id] = on; store.set('done', m); }
@@ -491,11 +498,12 @@ document.addEventListener('click', e => { const g = e.target.closest('[data-go]'
 
 /* ---------------- Today ---------------- */
 function renderToday() {
+  buildSessions();
   const term = Math.min(8, Math.floor(dayIndex / 91) + 1);
   $('#t-term').textContent = `Year 1 · Term ${term} · Week ${weekNo}`;
   $('#t-date').textContent = today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   $('#sched').innerHTML = SESSIONS.map(s => `<li><button class="sess${isDone(s.id) ? ' done' : ''}" data-sess="${s.id}"><span class="tick"></span><span style="min-width:0"><div class="sess-t">${s.t}</div><div class="sess-d">${esc(s.d())}</div></span><span class="sess-m">${s.m}</span></button></li>`).join('');
-  $('#t-done').textContent = `${SESSIONS.filter(s => isDone(s.id)).length} of 7`;
+  $('#t-done').textContent = `${SESSIONS.filter(s => isDone(s.id)).length} of ${SESSIONS.length}`;
   // week strip
   const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
   $('#week').innerHTML = Array.from({ length: 7 }, (_, i) => {
@@ -508,8 +516,9 @@ function renderToday() {
     $('#mem-verse').innerHTML = verses(b, c, v1, v2).map(x => esc(x.t)).join(' ') + `<div class="ref" style="margin-top:8px;font-family:var(--sans)">${refName(b, c, v1, v2)}</div>`;
     if (current === 'today') $$('.sess-d')[1].textContent = SESSIONS[1].d();
   });
+  coursesReady.then(() => { if (current === 'today') $$('.sess-d').forEach((el, i) => { if (SESSIONS[i]) el.textContent = SESSIONS[i].d(); }); });
 }
-document.addEventListener('click', e => { const s = e.target.closest('[data-sess]'); if (s) { if (s.dataset.sess === 'truth') { store.set('ccode', CUR.code); go('course', { n: curChapter() }); } else go('session', s.dataset.sess); } });
+document.addEventListener('click', e => { const s = e.target.closest('[data-sess]'); if (s) { const id = s.dataset.sess; if (id === 'truth') go('course'); else if (id.startsWith('c_')) { const e = enrolled(id.slice(2)); go('course', e ? { code: e.code, wk: curWeek(e) } : null); } else go('session', id); } });
 
 /* ---------------- Sessions ---------------- */
 const field = (key, label, hint, rows) => {
@@ -778,96 +787,47 @@ document.addEventListener('click', e => { const o = e.target.closest('[data-open
 /* ---------------- Curriculum ---------------- */
 const LENGTHS = [[12, '12 months · intensive'], [24, '24 months · comprehensive'], [36, '36 months · extended']];
 const INTENS = [['ft', 'Full-time equivalent', '6–8 hrs a day'], ['pt', 'Part-time intensive', '3–4 hrs a day'], ['wp', 'Working professional', 'about 2½ hrs a day'], ['sp', 'Self-paced', 'as your week allows']];
-const COURSES = [   // from onlineftta.org course page (public); books matched from your Library by title
-  ['The Word of God', [['WG01', 'Gateway', 'The Triune God’s revelation and His move', 'Every learner takes this first.', 0, [[599, 'named']]]]],
-  ['The Triune God', [['TG02', 'Standalone', 'Living in and with the Divine Trinity', 'No prerequisites.', 1, [[409, 'named']]]]],
-  ['God’s Economy', [
-    ['GE01', 'Standalone', 'An overview of God’s economy', '', 1, [[215, 'likely']]],
-    ['GE02–GE03', 'Parcel', 'God’s economy in Galatians', 'Can start at GE02.', 1, [[385, 'likely'], [190, 'likely']]],
-    ['GE04–GE05', 'Parcel', 'A life fully according to God’s New Testament economy, contrasting Mark with James', 'Can start at GE04.', 1, [[396, 'likely'], [176, 'likely'], [389, 'likely']]]]],
-  ['The Experience of Christ as Life', [
-    ['EC01–EC02', 'Parcel', 'The economy of God and the experience of life', '', 1, [[215, 'likely'], [245, 'likely']]],
-    ['EC03', 'Standalone', 'Based on The Experience and Growth in Life', 'Requires WG01 and one other course.', 2, [[240, 'named']]]]],
-  ['The Spirit', [
-    ['SP01–SP02', 'Parcel', 'Five critical points about the Spirit', '', 1, []],
-    ['SP03–SP04', 'Parcel', 'The Spirit’s aspects, symbols, and functions', 'Can start at SP03.', 1, []],
-    ['SP05', 'Standalone', 'Based on The Spirit with Our Spirit', 'No prerequisites.', 1, [[566, 'named']]]]],
-  ['The Full Ministry of Christ', [
-    ['FM01–FM02', 'Parcel', 'Christ in the stage of incarnation', '', 1, [[330, 'likely']]],
-    ['FM03–FM05', 'Parcel', 'Christ in the stage of inclusion', 'Can start at FM03; taken in order.', 1, [[330, 'likely']]],
-    ['FM06', 'Standalone', 'Christ in the stage of intensification', 'No prerequisites.', 1, [[330, 'likely']]]]],
-  ['The Body of Christ', [
-    ['BC01–BC03', 'Parcel', 'An overview of the church as the Body of Christ', 'BC01, then BC02, then BC03.', 1, [[68, 'likely']]],
-    ['BC04', 'Standalone', 'The intrinsic view of the Body of Christ', 'No prerequisites.', 1, [[334, 'named']]],
-    ['BC05', 'Standalone', 'The high peak of the vision and reality of the Body of Christ', 'Requires WG01 and one other course.', 2, []]]],
-  ['The God-ordained Way', [['GW01–GW02', 'Parcel', 'The four steps of the God-ordained way through vital groups', '', 1, [[630, 'likely'], [250, 'likely']]]]],
-  ['New Jerusalem', [['NJ01–NJ02', 'Parcel', 'Applying the interpretation of the New Jerusalem from Revelation', '', 1, [[12, 'likely']]]]]
-];
-const CUR = { code: 'WG01', book: 599 };   // the course being taken now
-const TRACKS = [
-  ['A', 'Biblical studies', [['Old Testament survey', 'now'], ['New Testament survey', 'now'], ['The four Gospels', ''], ['Paul’s Epistles', ''], ['Revelation', ''], ['The central line of the Bible', '']]],
-  ['B', 'Truth', [['The Triune God', 'now'], ['God’s eternal economy', ''], ['The person and work of Christ', ''], ['The Spirit and the mingled spirit', ''], ['Regeneration to glorification', ''], ['The church and the New Jerusalem', '']]],
-  ['C', 'Life', [['Experiencing Christ as life', 'now'], ['Walking according to the spirit', ''], ['The experience of the cross', ''], ['Growth and transformation in life', '']]],
-  ['D', 'Ministry and history', [['The ministry of Watchman Nee', ''], ['The ministry of Witness Lee', ''], ['The history of the Lord’s recovery', ''], ['The high peak truths', '']]],
-  ['E', 'Christian living and character', [['Consecration and prayer', 'now'], ['Reading and pray-reading the Word', 'now'], ['Faithfulness and diligence', 'now'], ['Human living and relationships', '']]],
-  ['F', 'Gospel and shepherding', [['Personal testimony', 'now'], ['Gospel conversations', ''], ['Home meetings', ''], ['Nourishing new believers', '']]],
-  ['G', 'Church life and service', [['The Body and mutuality', ''], ['Prophesying', ''], ['Small groups and prayer meetings', ''], ['Coordination and service', '']]],
-  ['H', 'Practical training', [['Bible reading and interpretation', 'now'], ['Outlining ministry publications', ''], ['Ministering the Word', ''], ['Leading a Bible study', '']]]
-];
-function renderCurriculum() {
-  const p = store.get('path', { len: 24, int: 'wp' });
-  $('#p-len').innerHTML = LENGTHS.map(([n, l]) => `<button data-len="${n}" class="${p.len === n ? 'on' : ''}">${l}</button>`).join('');
-  $('#p-int').innerHTML = INTENS.map(([k, l]) => `<button data-int="${k}" class="${p.int === k ? 'on' : ''}">${l}</button>`).join('');
-  const it = INTENS.find(x => x[0] === p.int);
-  const terms = p.len / 3, termNow = Math.min(terms, Math.floor(dayIndex / 91) + 1);
-  $('#p-sum').innerHTML = `<b style="color:var(--ink)">${p.len} months, ${it[1].toLowerCase()}</b>: ${it[2]}, ${terms} terms. Parcel courses run in consecutive terms, so your pace sets how many courses fit.`;
-  $('#p-tl').style.setProperty('--terms', terms);
-  $('#p-tl').innerHTML = Array.from({ length: terms }, (_, i) => `<i class="${i + 1 === termNow ? 'now' : ''}"></i>`).join('');
-  $('#p-tl-note').textContent = `Term ${termNow} of ${terms}`;
-  libReady.then(() => {
-    const bookChip = ([id, how]) => { const b = LIBC.byId[id]; return b ? `<a class="cbook ${how}" href="${libUrl(id, 1)}" target="_blank" rel="noopener"><b>${how === 'named' ? 'Named' : 'Likely'}</b>${esc(b.t)} · ${b.n} ch.</a>` : ''; };
-    const status = (code, need) => code === CUR.code ? '<span class="st now">Taking now</span>' : `<span class="st">${need === 2 ? 'After WG01 + one more' : 'After WG01'}</span>`;
-    $('#tracks').innerHTML = COURSES.map(([topic, list]) => `<div class="track"><h2>${esc(topic)}</h2>${list.map(([code, kind, title, note, need, books]) => `<div class="course-card"><div style="display:flex;justify-content:space-between;gap:8px"><span><span class="ccode">${code}</span><span class="ckind">${kind}</span></span>${status(code, need)}</div><div class="ctitle">${esc(title)}</div>${note ? `<div class="creq">${esc(note)}</div>` : ''}${books.length ? `<div class="cbooks">${books.map(bookChip).join('')}</div>` : '<div class="cnone">No matching book found in your Library by title.</div>'}${WEBCAST[code] ? `<div class="cbooks">${WEBCAST[code].map(w => `<a class="cbook" href="${wcUrl(w)}" target="_blank" rel="noopener"><b style="color:var(--navy-2)">Webcast</b>${esc(w[0])} · ${w[1]}</a>`).join('')}</div>` : ''}${books.length ? `<div class="btn-row" style="margin-top:10px"><button class="btn" data-ccode="${code}">Open course</button></div>` : ''}</div>`).join('')}</div>`).join('');
-    const ch = curChapter(), B = LIBC.byId[CUR.book];
-    $('#c-now').innerHTML = `<h3>Taking now</h3><div class="ccode">${CUR.code} · Gateway</div><div class="ctitle" style="font-size:20px">${esc(B.t)}</div><p class="sub">Chapter ${ch} of ${B.n}: “${esc(B.toc[ch - 1])}” is in today’s Course reading.</p>
-      <div class="cbooks" style="margin-top:12px">${B.toc.map((t, i) => `<span class="cbook" style="${i + 1 === ch ? 'border-color:var(--gold);color:var(--ink)' : i + 1 < ch ? 'opacity:.55' : ''}">${i + 1}</span>`).join('')}</div>
-      <div class="ckey"><span><b style="color:var(--ok)">Named</b>: the course page names this book</span><span><b style="color:var(--gold)">Likely</b>: matched by title, check against the course</span></div>`;
-  });
-}
-document.addEventListener('click', e => {
-  const l = e.target.closest('[data-len]'), i = e.target.closest('[data-int]'); if (!l && !i) return;
-  const p = store.get('path', { len: 24, int: 'wp' }); if (l) p.len = +l.dataset.len; if (i) p.int = i.dataset.int;
-  store.set('path', p); renderCurriculum();
-});
-
-/* ---------------- Course (FTTA-OL weekly pattern, built from your Library) ---------------- */
-// Brother Lee's spoken messages on LSM Webcast (lsmwebcast.com, subscription). Found in its "All Messages" archive.
-// [title, year, place, messages, subj id or 0, 'same' = the book's own messages | 'related' = later training/conference on the subject]
+/* ---------------- Courses: the 30 FTTA-OL course overviews, eight weeks each, read from your Library ---------------- */
+let CRS = null;
+const coursesReady = fetch('courses.json').then(r => r.json()).then(d => (CRS = d));
+const LINES = [['WG', 'The Word of God'], ['TG', 'The Triune God'], ['GE', 'God’s Economy'], ['EC', 'The Experience of Christ as Life'], ['SP', 'The Spirit'], ['FM', 'The Full Ministry of Christ'], ['BC', 'The Body of Christ'], ['GW', 'The God-ordained Way'], ['NJ', 'The New Jerusalem']];
+const KIND = { WG01: 'Gateway · taken first', TG02: 'Standalone', GE01: 'Standalone', GE02: 'Parcel GE02–GE03', GE03: 'Parcel GE02–GE03', GE04: 'Parcel GE04–GE05', GE05: 'Parcel GE04–GE05',
+  EC01: 'Parcel EC01–EC02', EC02: 'Parcel EC01–EC02', EC03: 'Standalone · after WG01 and one more', SP01: 'Parcel SP01–SP02', SP02: 'Parcel SP01–SP02', SP03: 'Parcel SP03–SP04', SP04: 'Parcel SP03–SP04', SP05: 'Standalone',
+  FM01: 'Parcel FM01–FM02', FM02: 'Parcel FM01–FM02', FM03: 'Parcel FM03–FM05', FM04: 'Parcel FM03–FM05', FM05: 'Parcel FM03–FM05', FM06: 'Standalone',
+  BC01: 'Parcel BC01–BC03', BC02: 'Parcel BC01–BC03', BC03: 'Parcel BC01–BC03', BC04: 'Standalone', BC05: 'Standalone · after WG01 and one more', GW01: 'Parcel GW01–GW02', GW02: 'Parcel GW01–GW02', NJ01: 'Parcel NJ01–NJ02', NJ02: 'Parcel NJ01–NJ02' };
+// Brother Lee's spoken messages on LSM Webcast (lsmwebcast.com, subscription), from its "All Messages" archive.
+// [title, year, place, messages, subj id or 0, 'same' | 'related', Library book id of the same messages or 0]
 const WC_ALL = 'https://www.lsmwebcast.com/ArchivesAll.cfm';
 const wcUrl = w => w[4] ? `https://www.lsmwebcast.com/ArchivesDtl.cfm?subj=${w[4]}` : WC_ALL;
+const W_TGR = ['The Triune God’s Revelation and His Move', 1995, 'Anaheim', 12, 0, 'same', 599], W_CL = ['The Christian Life', 1992, 'Anaheim', 0, 37, 'related', 0],
+  W_SWOS = ['The Spirit with Our Spirit', 1993, 'Anaheim', 15, 221, 'same', 566], W_III = ['Incarnation, Inclusion, and Intensification', 1996, 'Anaheim', 3, 0, 'same', 330],
+  W_GAL = ['Life-Study of Galatians', 1979, 'Anaheim', 31, 0, 'same', 385], W_EGL = ['The Experience, Growth, and Ministry of Life for the Body', 2013, 'Anaheim', 8, 0, 'related', 0],
+  W_VG = ['The Vital Groups', 1996, 'Anaheim', 17, 0, 'same', 630], W_TPVG = ['The Training and the Practice of the Vital Groups', 1993, 'Anaheim', 14, 0, 'same', 594],
+  W_NJ = ['The Application of the Interpretation of the New Jerusalem to the Seeking Believers', 1995, 'Anaheim', 5, 0, 'same', 12];
 const WEBCAST = {
-  'WG01': [['The Triune God’s Revelation and His Move', 1995, 'Anaheim', 12, 0, 'same']],
-  'TG02': [['Living In and With the Divine Trinity', 2021, 'Anaheim', 6, 0, 'related']],
-  'EC01–EC02': [['The Experience, Growth, and Ministry of Life for the Body', 2013, 'Anaheim', 8, 0, 'related']],
-  'EC03': [['The Experience, Growth, and Ministry of Life for the Body', 2013, 'Anaheim', 8, 0, 'related']],
-  'SP01–SP02': [['The Christian Life', 1992, 'Anaheim', 0, 37, 'related']],
-  'SP03–SP04': [['The Christian Life', 1992, 'Anaheim', 0, 37, 'related']],
-  'SP05': [['The Spirit with Our Spirit', 1993, 'Anaheim', 15, 221, 'same']],
-  'FM01–FM02': [['Incarnation, Inclusion, and Intensification', 1996, 'Anaheim', 3, 0, 'same']],
-  'FM03–FM05': [['Incarnation, Inclusion, and Intensification', 1996, 'Anaheim', 3, 0, 'same']],
-  'FM06': [['Incarnation, Inclusion, and Intensification', 1996, 'Anaheim', 3, 0, 'same']],
-  'BC04': [['The Intrinsic View of the Body of Christ', 1991, 'Dunn Loring', 6, 0, 'same']],
-  'GE01': [['The Economy and Dispensing of God', 2014, 'Anaheim', 17, 0, 'related']],
-  'GE02–GE03': [['Life-Study of Galatians', 1979, 'Anaheim', 31, 0, 'same']],
-  'GE04–GE05': [['Life-Study of Mark', 1983, 'Irving', 23, 0, 'same'], ['Life-Study of James', 1983, 'Irving', 7, 0, 'same'], ['Crystallization-Study of the Epistle of James', 1995, 'Anaheim', 6, 0, 'related']],
-  'GW01–GW02': [['The Vital Groups', 1996, 'Anaheim', 17, 0, 'same'], ['The Training and the Practice of the Vital Groups', 1993, 'Anaheim', 14, 0, 'related']],
-  'NJ01–NJ02': [['The Application of the Interpretation of the New Jerusalem to the Seeking Believers', 1995, 'Anaheim', 5, 0, 'same']]
+  WG01: [W_TGR], TG02: [['Living In and With the Divine Trinity', 2021, 'Anaheim', 6, 0, 'related', 0]],
+  GE01: [['The Economy and Dispensing of God', 2014, 'Anaheim', 17, 0, 'related', 0]], GE02: [W_GAL], GE03: [W_GAL],
+  GE04: [['Life-Study of Mark', 1983, 'Irving', 23, 0, 'same', 396]],
+  GE05: [['Life-Study of James', 1983, 'Irving', 7, 0, 'same', 389], ['Crystallization-Study of the Epistle of James', 1995, 'Anaheim', 6, 0, 'same', 176]],
+  EC01: [W_EGL], EC02: [W_EGL], EC03: [W_EGL], SP01: [W_CL], SP02: [W_CL], SP03: [W_CL, W_SWOS], SP04: [W_CL, W_SWOS], SP05: [W_SWOS],
+  FM01: [W_III], FM02: [W_III], FM03: [W_III], FM04: [W_III], FM05: [W_III], FM06: [W_III],
+  BC04: [['The Intrinsic View of the Body of Christ', 1991, 'Dunn Loring', 6, 0, 'same', 334]], BC05: [['The Intrinsic and Organic Building Up of the Church as the Body of Christ', 2021, 'Anaheim', 5, 0, 'related', 0]],
+  GW01: [W_VG, W_TPVG], GW02: [W_VG, W_TPVG], NJ01: [W_NJ], NJ02: [W_NJ]
 };
-const COURSE_BY = {};
-COURSES.forEach(([topic, list]) => list.forEach(([code, kind, title, note, need, books]) => { COURSE_BY[code] = { code, topic, kind, title, note, need, books }; }));
-const ccode = () => { const c = store.get('ccode', CUR.code); return COURSE_BY[c] && COURSE_BY[c].books.length ? c : CUR.code; };
-const cbook = code => COURSE_BY[code].books[0][0];
-const curLesson = code => code === CUR.code ? curChapter() : store.get('course_ch_' + code, 1);
+const SRC = { a: ['Assigned', 'Named with its message number in the course overview'], m: ['Course materials', 'From a book listed in the course overview'], l: ['Library', 'Ministry from your Library on the week’s topic'] };
+
+// Enrollment: one course at a time, or two when you opt in
+const enrolls = () => store.get('enroll', []);            // [{ code, start: 'YYYY-MM-DD' (a Monday) }]
+const twoMode = () => store.get('two', false);
+const maxEnroll = () => twoMode() ? 2 : 1;
+const mondayOf = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const weekRaw = e => Math.floor((today - new Date(e.start + 'T00:00:00')) / (7 * 864e5)) + 1;
+const curWeek = e => Math.min(8, Math.max(1, weekRaw(e)));
+const enrolled = code => enrolls().find(e => e.code === code);
+const doneWeeks = code => store.get('cdone_' + code, []);
+const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const weekDates = (e, wk) => { const a = new Date(e.start + 'T00:00:00'); a.setDate(a.getDate() + (wk - 1) * 7); const z = new Date(a); z.setDate(a.getDate() + 6); return `${a.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}–${z.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`; };
+
 const ckey = (code, n, k) => `c_${code}_${n}_${k}`;
 const cfield = (code, n, k, label, hint, rows) => `<label class="q" for="cf-${k}">${label}${hint ? `<small>${hint}</small>` : ''}</label><textarea id="cf-${k}" data-cfield="${ckey(code, n, k)}" ${rows ? `style="min-height:${rows * 26}px"` : ''}>${esc(store.get(ckey(code, n, k), ''))}</textarea>`;
 document.addEventListener('input', e => { const f = e.target.closest('[data-cfield]'); if (f) store.set(f.dataset.cfield, f.value); });
@@ -901,7 +861,6 @@ function parseLesson(h) {
     sec.paras.push(safe(inner));
   }
   L.sections = L.sections.filter(x => x.paras.length);
-  // long sections are read in parts, split at their own subheadings
   const wc = y => plain(y).split(' ').length, out = [];
   L.sections.forEach(x => {
     if (x.paras.reduce((a, y) => a + wc(y), 0) < 1800) { out.push(x); return; }
@@ -910,8 +869,9 @@ function parseLesson(h) {
     out.push(cur);
   });
   L.sections = out;
-  L.points = [];                                             // main outline points with their subpoints
+  L.points = [];
   L.outline.forEach(o => { if (o.lvl === 0 || !L.points.length) L.points.push({ head: o, subs: [] }); else L.points[L.points.length - 1].subs.push(o); });
+  L.words = L.sections.reduce((a, x) => a + x.paras.reduce((b, y) => b + wc(y), 0), 0);
   return L;
 }
 const rng = seed => () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
@@ -921,7 +881,7 @@ function makeQuiz(L, n) {
   const withRef = L.outline.map(o => { const i = o.text.lastIndexOf('—'); const ref = i > 0 ? o.text.slice(i + 1).replace(/\.$/, '').trim() : ''; return /\d+:\d+/.test(ref) && ref.length < 70 && !/\b[a-z]{4,}\b/.test(ref) ? { stem: o.text.slice(0, i).replace(/^[A-Z0-9a-z]{1,4}\.\s*/, '').replace(/:$/, ''), ref } : null; }).filter(Boolean);
   const refs = [...new Set(withRef.map(x => x.ref))];
   if (refs.length >= 4) shuffle(withRef, r).slice(0, 3).forEach(x => qs.push({ q: `Which verses does the outline give for: “${x.stem}”?`, a: x.ref, opts: shuffle([x.ref, ...shuffle(refs.filter(y => y !== x.ref), r).slice(0, 3)], r) }));
-  const heads = L.sections.filter(x => x.head).map(x => x.head);
+  const heads = [...new Set(L.sections.filter(x => x.head).map(x => x.head))];
   if (heads.length >= 3) shuffle(L.sections.filter(x => x.head), r).slice(0, 5 - qs.length).forEach(x => {
     const t = plain(x.paras[Math.floor(r() * x.paras.length)]); const sent = (t.match(/[^.?!]+[.?!]+/g) || [t]).find(y => y.length > 80) || t;
     qs.push({ q: `Which section of the message says this? “${sent.trim().slice(0, 260)}”`, a: x.head, opts: shuffle([x.head, ...shuffle(heads.filter(y => y !== x.head), r).slice(0, 3)], r) });
@@ -934,63 +894,73 @@ function makeQuiz(L, n) {
   }
   return qs;
 }
-function lessonPages(L, n) {
-  const P = [{ k: 'intro', t: `Introduction to Lesson ${n}`, g: 'Lesson' }, { k: 'overview', t: 'Overview of This Week’s Lesson', g: 'Lesson' }];
-  L.points.forEach((pt, i) => P.push({ k: 'pt', i, t: pt.head.text.replace(/:$/, ''), g: 'Outline' }));
-  L.sections.forEach((x, i) => P.push({ k: 'read', i, t: (x.head ? tcase(x.head) : 'Opening') + (x.sub ? ' · ' + x.sub.replace(/^[A-Z0-9]{1,4}\.\s*/, '') : ''), g: 'Required reading' }));
-  P.push({ k: 'fq', t: 'Fellowship Question', g: 'Lesson' }, { k: 'app', t: 'Application', g: 'Lesson' }, { k: 'final', t: 'A Final Word', g: 'Lesson' });
-  P.push({ k: 'wf', t: 'Written Fellowship', g: 'This week' }, { k: 'cs', t: 'Crystallization Statement', g: 'This week' }, { k: 'op', t: 'Oral Prophecy', g: 'This week' }, { k: 'quiz', t: 'Quiz', g: 'This week' }, { k: 'watch', t: 'Brother Lee’s Message', g: 'Supplemental' });
-  return P;
-}
 const SMALL = new Set('a an and as at by for from in into of on or the through to with unto upon'.split(' '));
 const tcase = t => t === t.toUpperCase() ? t.toLowerCase().split(' ').map((w, i, arr) => /^[ivxlc]+\.$/.test(w) ? w.toUpperCase() : i && SMALL.has(w) && !/[.:]$/.test(arr[i - 1]) ? w : w.replace(/^([^a-z]*)([a-z])/, (m, a, b) => a + b.toUpperCase())).join(' ') : t;
-const seenKey = (code, n) => `cseen_${code}_${n}`;
-const doneLessons = code => store.get('cdone_' + code, []);
-let cState = null;   // { code, n, p, L, P }
+const chTitle = (bid, n) => (LIBC.byId[bid].toc[n - 1] || `Chapter ${n}`).replace(/^Msg\. \d+:\s*/, '');
+const bookShort = bid => LIBC.byId[bid].t.replace(/^The Conclusion of the New Testament.*/, 'The Conclusion of the New Testament');
+const seenKey = (code, wk) => `cseen_${code}_w${wk}`;
+let cState = null;
 
 function renderCourse(arg) {
-  const box = $('#course'); box.innerHTML = '<p class="sub">Loading course…</p>';
-  libReady.then(() => arg && arg.n ? openLesson(ccode(), arg.n, arg.p || 0) : courseHome());
+  $('#course').innerHTML = '<p class="sub">Loading courses…</p>';
+  Promise.all([libReady, coursesReady]).then(() => !arg ? courseHome() : arg.wk ? openWeek(arg.code, arg.wk, arg.p || 0) : courseOverview(arg.code))
+    .catch(() => { $('#course').innerHTML = '<p class="sub">The courses could not be loaded. Check your connection.</p>'; });
+}
+function statusOf(code) {
+  const e = enrolled(code), dn = doneWeeks(code).length;
+  if (e) return weekRaw(e) < 1 ? `<span class="st now">Starts ${fmtDate(e.start)}</span>` : weekRaw(e) > 8 ? `<span class="st done">Term ended · ${dn} of 8 weeks done</span>` : `<span class="st now">Taking now · week ${curWeek(e)}</span>`;
+  return dn >= 8 ? '<span class="st done">Completed</span>' : dn ? `<span class="st">${dn} of 8 weeks done</span>` : '';
+}
+function nowCards() {
+  const E = enrolls();
+  if (!E.length) return `<p class="sub">You are not taking a course yet. Choose one below and pick the Monday it starts; WG01 is the gateway course.</p>`;
+  return E.map(e => { const C = CRS[e.code], wk = curWeek(e), W = C.w[wk - 1];
+    return `<div class="wc"><div style="min-width:0"><div class="ccode">${e.code} · ${KIND[e.code]}</div><div class="ctitle">${esc(C.sub || C.title)}</div>
+      <div class="sub" style="font-size:13px">${weekRaw(e) < 1 ? `Starts ${fmtDate(e.start)}. Week 1: ` : `Week ${wk} of 8 (${weekDates(e, wk)}): `}${esc(W.t.join(' · '))}</div>
+      <div class="cbooks" style="margin-top:8px">${C.w.map((_, j) => `<span class="cbook" style="padding:2px 8px;${doneWeeks(e.code).includes(j + 1) ? 'background:var(--ok-soft);border-color:var(--ok)' : j + 1 === wk ? 'border-color:var(--gold);color:var(--ink)' : ''}">${j + 1}</span>`).join('')}</div></div>
+      <div class="btn-row"><button class="btn primary" data-cw="${e.code}|${wk}">Open week ${wk}</button><button class="btn" data-ccode="${e.code}">Course page</button></div></div>`; }).join('');
 }
 function courseHome() {
-  const code = ccode(), C = COURSE_BY[code], id = cbook(code), B = LIBC.byId[id], cur = curLesson(code), done = doneLessons(code);
-  const opts = Object.values(COURSE_BY).filter(c => c.books.length).map(c => `<option value="${c.code}"${c.code === code ? ' selected' : ''}>${c.code} · ${esc(c.title)}</option>`).join('');
-  $('#course').innerHTML = `<div class="head"><div><p class="eyebrow">Course · ${esc(C.topic)}</p><h1>${code} · ${esc(C.title)}</h1><p class="sub">Laid out like an FTTA-OL week: a written lesson, required reading, fellowship, crystallization, prophecy and a quiz.</p></div>
-      <select id="c-pick" style="width:auto;max-width:100%" aria-label="Course">${opts}</select></div>
-    <div class="grid"><div class="stack">
-      <div class="card"><h3>Introduction to This Course</h3><div id="c-intro" class="c-text"><p class="sub">Loading…</p></div></div>
-      <div class="card"><h3>Lessons</h3>${B.toc.map((t, i) => `<button class="lrow${i + 1 === cur ? ' now' : ''}" data-cl="${i + 1}"><span class="n">${i + 1}</span><span><div style="font-weight:600">${esc(t)}</div><div class="sub" style="font-size:12.5px">${done.includes(i + 1) ? 'Completed' : i + 1 === cur ? 'This week' : (store.get(seenKey(code, i + 1), []).length ? 'In progress' : 'Lesson ' + (i + 1))}</div></span><span class="st ${done.includes(i + 1) ? 'done' : i + 1 === cur ? 'now' : ''}">${done.includes(i + 1) ? '✓' : '›'}</span></button>`).join('')}</div>
-    </div><div class="stack">
-      <div class="card"><h3>Each week</h3>
-        <div class="kv"><span>Lesson</span>Written lesson + required reading</div>
-        <div class="kv"><span>Written fellowship</span>On at least 4 days</div>
-        <div class="kv"><span>Crystallization statement</span>The week in a few sentences</div>
-        <div class="kv"><span>Oral prophecy</span>Speak it and record it</div>
-        <div class="kv"><span>Quiz</span>On the week’s material</div>
-        <div class="kv"><span>Supplemental</span>Brother Lee’s spoken message</div>
-        <p class="sub" style="font-size:12.5px;margin-top:10px">The weekly activities follow FTTA-OL’s own description of its courses (LSM workshop handout, “FTTA-OL”).</p></div>
-      <div class="card"><h3>Brother Lee’s messages on LSM Webcast</h3>${wcList(code)}</div>
-      <div class="card"><h3>Book</h3><div class="ctitle">${esc(B.t)}</div><p class="sub">${esc(authorOf(B) || '')} · ${B.n} chapters · <a href="${libUrl(id, 1)}" target="_blank" rel="noopener">Open in Library ↗</a></p>${C.books[0][1] === 'likely' ? '<p class="sub" style="font-size:12.5px;margin-top:8px">Matched by title. Check it against the course before relying on it.</p>' : ''}</div>
-    </div></div>`;
-  $('#c-pick').onchange = e => { store.set('ccode', e.target.value); courseHome(); };
-  getLibBook(id).then(bk => {
-    const pool = [plain(bk.front || ''), ...bk.ch[0].h.match(/<p\b[^>]*>[\s\S]*?<\/p>/g).slice(0, 4).map(plain)].join(' ');
-    const origin = (pool.match(/(This book is composed of|This series of messages was given|These messages were given)[^.]*\./) || [''])[0];
-    const L = parseLesson(bk.ch[0].h), open = L.sections[0] && L.sections[0].paras[0];
-    $('#c-intro').innerHTML = `${origin ? `<p>${esc(origin)}</p>` : ''}<p>This course takes the book one message at a time. Each message is a week’s lesson: its outline points become the lesson pages, the full message is the required reading, and the week closes with fellowship, a crystallization statement, a prophecy and a quiz.</p>
-      ${open ? `<div class="mx">${open}${citeHtml(id, 1)}</div>` : ''}`;
-  }).catch(() => { $('#c-intro').innerHTML = '<p class="sub">The book could not be loaded. Check your connection.</p>'; });
+  const E = enrolls();
+  $('#course').innerHTML = `<div class="head"><div><p class="eyebrow">Courses · FTTA-OL</p><h1>Your courses</h1><p class="sub">The 30 FTTA-OL courses, eight weeks each. Every week follows its course overview, and the readings are the ministry itself, from your Library.</p></div></div>
+    <div class="card"><h3>Taking now</h3>${nowCards()}
+      <label class="q" style="display:flex;gap:10px;align-items:center;font-weight:500;margin-top:18px"><input type="checkbox" id="c-two" ${twoMode() ? 'checked' : ''} style="width:auto"> Take two classes at once</label>
+      <p class="sub" style="font-size:12.5px">${twoMode() ? 'You can be enrolled in two courses. Today lists a lesson for each.' : 'Turn this on to enroll in a second course alongside the first.'}${E.length > maxEnroll() ? ' You have more courses than this allows; drop one from its course page.' : ''}</p></div>
+    <div class="tracks" style="margin-top:22px">${LINES.map(([p, name]) => `<div class="track"><h2>${name}</h2>${Object.keys(CRS).filter(c => c.startsWith(p)).sort().map(code => { const C = CRS[code];
+      return `<div class="course-card"><div style="display:flex;justify-content:space-between;gap:8px"><span><span class="ccode">${code}</span><span class="ckind">${KIND[code]}</span></span>${statusOf(code)}</div><div class="ctitle">${esc(C.sub || C.title)}</div><div class="btn-row" style="margin-top:8px"><button class="btn" data-ccode="${code}">View course</button></div></div>`; }).join('')}</div>`).join('')}</div>`;
+  $('#c-two').onchange = e => { store.set('two', e.target.checked); courseHome(); };
 }
-function wcList(code, n, chTitle, nCh) {
+function courseOverview(code) {
+  const C = CRS[code], e = enrolled(code), E = enrolls(), full = !e && E.length >= maxEnroll(), mon = dateKey(mondayOf(today)).slice(0, 10);
+  const nextMon = (() => { const d = mondayOf(today); d.setDate(d.getDate() + 7); return dateKey(d); })();
+  $('#course').innerHTML = `<button class="panel-back" data-go="course">‹ Courses</button>
+    <div class="head"><div><p class="eyebrow">${code} · ${esc(C.line)} · ${KIND[code]}</p><h1>${esc(C.sub || C.title)}</h1><p class="sub">Eight weeks · Course overview from FTTA-OL</p></div></div>
+    <div class="grid"><div class="stack">
+      <div class="card"><h3>Course description</h3><div class="c-text">${C.desc.map(p => `<p>${esc(p)}</p>`).join('')}</div></div>
+      <div class="card"><h3>Weekly topics</h3>${C.w.map((w, j) => `<button class="lrow${e && j + 1 === curWeek(e) ? ' now' : ''}" data-cw="${code}|${j + 1}"><span class="n">${j + 1}</span><span><div style="font-weight:600">${esc(w.t.join(' · '))}</div><div class="sub" style="font-size:12.5px">${w.r.length} reading${w.r.length > 1 ? 's' : ''}${e ? ' · ' + weekDates(e, j + 1) : ''}</div></span><span class="st ${doneWeeks(code).includes(j + 1) ? 'done' : ''}">${doneWeeks(code).includes(j + 1) ? '✓' : '›'}</span></button>`).join('')}</div>
+    </div><div class="stack">
+      <div class="card"><h3>${e ? 'Enrolled' : 'Enroll'}</h3>${e ? `<p class="sub">Started ${fmtDate(e.start)}. ${weekRaw(e) > 8 ? 'The eight weeks are over; you can still open any week.' : `This is week ${curWeek(e)} of 8.`}</p><div class="btn-row" style="margin-top:12px"><button class="btn primary" data-cw="${code}|${curWeek(e)}">Open week ${curWeek(e)}</button><button class="btn" id="c-drop">Drop course</button></div>`
+        : full ? `<p class="sub">You are taking ${E.map(x => x.code).join(' and ')}. ${twoMode() ? 'Two at once is the limit.' : 'Turn on “Take two classes at once” on the Courses page, or drop a course first.'}</p>`
+        : `<label class="q" for="c-start">Start on Monday</label><input type="date" id="c-start" value="${mon}"><p class="sub" style="font-size:12.5px;margin-top:6px">Week 1 begins that Monday; a new week opens every Monday for eight weeks.</p><div class="btn-row" style="margin-top:12px"><button class="btn primary" id="c-enroll">Enroll in ${code}</button><button class="btn" id="c-next">Start next Monday</button></div>`}</div>
+      <div class="card"><h3>Course materials</h3>${C.mat.map(([b, lo, hi]) => `<div class="kv"><span style="color:var(--ink)"><a href="${libUrl(b, lo)}" target="_blank" rel="noopener">${esc(LIBC.byId[b].t)}</a></span><span>${lo > 1 || hi < LIBC.byId[b].n ? `msgs. ${lo}–${hi}` : `${LIBC.byId[b].n} ch.`}</span></div>`).join('')}
+        <div class="kv"><span style="color:var(--ink)">Recovery Version, footnotes</span><span>Bible tab</span></div></div>
+      <div class="card"><h3>Brother Lee’s messages on LSM Webcast</h3>${wcList(code)}</div>
+    </div></div>`;
+  const enroll = start => { const L2 = enrolls().filter(x => x.code !== code); L2.push({ code, start }); store.set('enroll', L2); courseOverview(code); };
+  if ($('#c-enroll')) { $('#c-enroll').onclick = () => { const v = $('#c-start').value; enroll(v ? dateKey(mondayOf(new Date(v + 'T00:00:00'))) : mon); }; $('#c-next').onclick = () => enroll(nextMon); }
+  if ($('#c-drop')) $('#c-drop').onclick = () => { store.set('enroll', enrolls().filter(x => x.code !== code)); courseOverview(code); };
+}
+function wcList(code, R) {
   const W = WEBCAST[code];
-  if (!W) return '<p class="sub">No matching series found in the LSM Webcast archive yet.</p>';
-  return W.map(w => `<div class="wc"><div><div style="font-weight:600">${esc(w[0])}</div><div class="sub" style="font-size:12.5px">${w[1]} · ${esc(w[2])}${w[3] ? ` · ${w[3]} messages` : ''} · ${w[5] === 'same' ? 'Witness Lee, the messages of this book' : 'Related training on the same subject'}</div>
-    ${n && w[5] === 'same' ? `<div class="sub" style="font-size:13px;margin-top:4px;color:var(--ink)">${w[3] === nCh ? `This lesson is <b>Message ${n}</b>.` : `Look for the message titled “${esc(chTitle)}”.`}</div>` : ''}</div>
-    <a class="btn" href="${wcUrl(w)}" target="_blank" rel="noopener">Open on LSM Webcast ↗</a></div>`).join('') + `<p class="sub" style="font-size:12.5px;margin-top:8px">LSM Webcast is a subscription service. Sign in there to watch or listen.${W.some(w => !w[4]) ? ' Some links open the full archive list; find the title there.' : ''}</p>`;
+  if (!W) return '<p class="sub">No series for this course was found in the LSM Webcast archive.</p>';
+  return W.map(w => { const mine = R ? R.filter(x => x.bid === w[6]) : [];
+    return `<div class="wc"><div style="min-width:0"><div style="font-weight:600">${esc(w[0])}</div><div class="sub" style="font-size:12.5px">${w[1]} · ${esc(w[2])}${w[3] ? ` · ${w[3]} messages` : ''} · ${w[5] === 'same' ? 'Witness Lee' : 'Related training on the same subject'}</div>
+      ${mine.map(x => `<div class="sub" style="font-size:13px;margin-top:4px;color:var(--ink)">${w[3] === LIBC.byId[x.bid].n ? `This week: <b>Message ${x.n}</b>, “${esc(chTitle(x.bid, x.n))}”` : `This week: look for “${esc(chTitle(x.bid, x.n))}”`}</div>`).join('')}</div>
+      <a class="btn" href="${wcUrl(w)}" target="_blank" rel="noopener">Open on LSM Webcast ↗</a></div>`; }).join('') + `<p class="sub" style="font-size:12.5px;margin-top:8px">LSM Webcast is a subscription service; sign in there to watch or listen.${W.some(w => !w[4]) ? ' Some links open the full archive list; find the title there.' : ''}</p>`;
 }
 document.addEventListener('click', e => {
-  const c = e.target.closest('[data-ccode]'); if (c) { store.set('ccode', c.dataset.ccode); go('course'); return; }
-  const l = e.target.closest('[data-cl]'); if (l) { go('course', { n: +l.dataset.cl }); return; }
+  const c = e.target.closest('[data-ccode]'); if (c) { go('course', { code: c.dataset.ccode }); return; }
+  const w = e.target.closest('[data-cw]'); if (w) { const [code, wk] = w.dataset.cw.split('|'); go('course', { code, wk: +wk }); return; }
   const pg = e.target.closest('[data-cp]'); if (pg && cState) { showPage(+pg.dataset.cp); return; }
   const v = e.target.closest('.vr'); if (v) { toggleVerse(v); return; }
 });
@@ -1001,93 +971,103 @@ function toggleVerse(btn) {
   const b = m[1], c = +m[2], v1 = +m[3], r = (btn.dataset.l || '').match(/-(\d+)\s*$/), v2 = r ? Math.max(v1, +r[1]) : v1;
   rvReady.then(() => { const vs = verses(b, c, v1, Math.min(v2, v1 + 12)); host.insertAdjacentHTML('afterend', `<div class="vpop" data-k="${key}">${vs.length ? passageHtml(b, c, v1, Math.min(v2, v1 + 12)) : '<p class="sub">Verse not found.</p>'}</div>`); });
 }
-function openLesson(code, n, p) {
-  const id = cbook(code);
-  getLibBook(id).then(bk => {
-    const L = parseLesson(bk.ch[n - 1].h), P = lessonPages(L, n);
-    cState = { code, n, p: 0, L, P, id };
-    if (code === CUR.code) store.set('course_ch_' + code, n); else store.set('course_ch_' + code, n);
-    const B = LIBC.byId[id];
-    $('#course').innerHTML = `<button class="panel-back" data-go="course">‹ ${code} · ${esc(COURSE_BY[code].title)}</button>
-      <p class="eyebrow">${code} · Lesson ${n} of ${B.n}</p><h1>${esc(B.toc[n - 1])}</h1><p class="sub" style="margin-bottom:22px">${esc(B.t)}, message ${n}</p>
+function weekPages(code, wk, R) {
+  const P = [];
+  if (wk === 1) P.push({ k: 'course', t: 'Introduction to This Course', g: 'Lesson' });
+  P.push({ k: 'intro', t: `Introduction to Week ${wk}`, g: 'Lesson' }, { k: 'overview', t: 'Overview of This Week’s Lesson', g: 'Lesson' });
+  R.forEach((x, i) => {
+    const g = `Reading ${i + 1} · ${chTitle(x.bid, x.n)}`;
+    if (x.L.points.length) P.push({ k: 'ol', r: i, t: 'Outline', g });
+    x.L.sections.forEach((s, j) => P.push({ k: 'read', r: i, s: j, t: (s.head ? tcase(s.head) : 'Opening') + (s.sub ? ' · ' + s.sub.replace(/^[A-Z0-9]{1,4}\.\s*/, '') : ''), g }));
+  });
+  P.push({ k: 'fq', t: 'Fellowship Question', g: 'Lesson' }, { k: 'final', t: 'A Final Word', g: 'Lesson' });
+  P.push({ k: 'wf', t: 'Written Fellowship', g: 'This week' }, { k: 'cs', t: 'Crystallization Statement', g: 'This week' }, { k: 'op', t: 'Oral Prophecy', g: 'This week' }, { k: 'quiz', t: 'Quiz', g: 'This week' }, { k: 'watch', t: 'Brother Lee’s Messages', g: 'Supplemental' });
+  return P;
+}
+function openWeek(code, wk, p) {
+  const C = CRS[code], W = C.w[wk - 1];
+  Promise.all(W.r.map(([bid]) => getLibBook(bid))).then(books => {
+    const R = W.r.map(([bid, n, src], i) => ({ bid, n, src, L: parseLesson(books[i].ch[n - 1].h) }));
+    const P = weekPages(code, wk, R);
+    cState = { code, wk, p: 0, R, P };
+    $('#course').innerHTML = `<button class="panel-back" data-ccode="${code}">‹ ${code} · ${esc(C.sub || C.title)}</button>
+      <p class="eyebrow">${code} · Week ${wk} of 8${enrolled(code) ? ' · ' + weekDates(enrolled(code), wk) : ''}</p><h1>${esc(W.t.join(' · '))}</h1><p class="sub" style="margin-bottom:22px">${esc(C.title)}</p>
       <div class="c-layout"><div class="card c-pages"><ol id="c-list"></ol></div><div class="card c-page" id="c-page"></div></div>`;
     showPage(Math.min(p, P.length - 1));
-  }).catch(() => { $('#course').innerHTML = '<p class="sub">This lesson could not be loaded. Check your connection.</p>'; });
+  }).catch(() => { $('#course').innerHTML = '<p class="sub">This week could not be loaded. Check your connection.</p>'; });
 }
 function drawList() {
-  const { code, n, P, p } = cState, seen = store.get(seenKey(code, n), []); let g = '';
-  $('#c-list').innerHTML = P.map((x, i) => { const head = x.g !== g ? `<li class="grp">${x.g}</li>` : ''; g = x.g; return `${head}<li><button data-cp="${i}" class="${i === p ? 'on' : ''}${seen.includes(i) ? ' seen' : ''}">${esc(x.t)}</button></li>`; }).join('');
+  const { code, wk, P, p } = cState, seen = store.get(seenKey(code, wk), []); let g = '';
+  $('#c-list').innerHTML = P.map((x, i) => { const head = x.g !== g ? `<li class="grp">${esc(x.g)}</li>` : ''; g = x.g; return `${head}<li><button data-cp="${i}" class="${i === p ? 'on' : ''}${seen.includes(i) ? ' seen' : ''}">${esc(x.t)}</button></li>`; }).join('');
 }
+const readCite = x => `${esc(authorOf(LIBC.byId[x.bid]) || 'Ministry')}, <i>${esc(bookShort(x.bid))}</i>, ${/Conclusion of the New Testament/.test(LIBC.byId[x.bid].t) ? '' : 'ch. ' + x.n + ', '}“${esc(chTitle(x.bid, x.n))}”`;
 function showPage(i) {
-  const S = cState; S.p = i; const { code, n, L, P, id } = S, pg = P[i], B = LIBC.byId[id];
-  const seen = store.get(seenKey(code, n), []); if (!seen.includes(i)) { seen.push(i); store.set(seenKey(code, n), seen); }
+  const S = cState; S.p = i; const { code, wk, R, P } = S, pg = P[i], C = CRS[code], W = C.w[wk - 1], key = 'w' + wk;
+  const seen = store.get(seenKey(code, wk), []); if (!seen.includes(i)) { seen.push(i); store.set(seenKey(code, wk), seen); }
+  if (seen.length >= 3 && enrolled(code) && curWeek(enrolled(code)) === wk) setDone('c_' + code);
   drawList();
-  const mainPts = L.points.map(x => x.head.text.replace(/:$/, ''));
-  const readIdx = P.findIndex(x => x.k === 'read');
   let h = '';
-  if (pg.k === 'intro') {
-    const open = L.sections[0] && L.sections[0].paras[0];
-    h = `<h2>${esc(pg.t)}</h2><div class="c-text"><p>This lesson covers message ${n} of <i>${esc(B.t)}</i>, “${esc(B.toc[n - 1])}.”${mainPts.length ? ` ${mainPts.length > 1 ? `Its outline has ${mainPts.length} main points, and each one is a page of this lesson.` : 'Its outline has one main point, which is the outline page of this lesson.'}` : ' The message is read section by section in the pages that follow.'}</p></div>
-      ${L.sr ? `<div class="sec"><h3>Scripture reading</h3><p class="c-ol" style="font-size:15.5px">${L.sr.replace(/^Scripture Reading:\s*/i, '')}</p><p class="sub" style="font-size:12.5px">Tap a reference to read the verse here.</p></div>` : ''}
-      ${open ? `<div class="sec"><h3>How the message opens</h3><div class="mx">${open}${citeHtml(id, n)}</div></div>` : ''}`;
+  if (pg.k === 'course') {
+    h = `<h2>Introduction to This Course</h2><div class="c-text">${C.desc.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+      <div class="sec"><h3>Course materials</h3>${C.mat.map(([b, lo, hi]) => `<div class="kv"><span style="color:var(--ink)">${esc(LIBC.byId[b].t)}</span><span>${lo > 1 || hi < LIBC.byId[b].n ? `msgs. ${lo}–${hi}` : ''}</span></div>`).join('')}<div class="kv"><span style="color:var(--ink)">Recovery Version, footnotes</span><span></span></div></div>`;
+  } else if (pg.k === 'intro') {
+    h = `<p class="eyebrow">Week ${wk}</p><h2>${esc(W.t.join(' · '))}</h2>
+      <div class="sec"><h3>Objective${W.o.length > 1 ? 's' : ''}</h3><div class="c-text">${W.o.map(o => `<p>${esc(o)}</p>`).join('')}</div></div>
+      <div class="sec"><h3>This week’s reading</h3>${R.map((x, j) => `<div class="kv"><span style="color:var(--ink)">${j + 1}. ${readCite(x)}</span><span title="${SRC[x.src][1]}">${SRC[x.src][0]}</span></div>`).join('')}</div>
+      ${R[0].L.sr ? `<div class="sec"><h3>Scripture reading</h3><p class="c-ol" style="font-size:15.5px">${R[0].L.sr.replace(/^Scripture Reading:\s*/i, '')}</p><p class="sub" style="font-size:12.5px">Tap a reference to read the verse here.</p></div>` : ''}`;
   } else if (pg.k === 'overview') {
-    const words = L.sections.reduce((a, x) => a + x.paras.reduce((b, y) => b + plain(y).split(' ').length, 0), 0);
-    h = `<h2>${esc(pg.t)}</h2><p class="sub">These are this week’s pages. Required reading this week: the whole of message ${n}, about ${words.toLocaleString()} words (roughly ${Math.max(5, Math.round(words / 200))} minutes). It is given section by section under “Required reading,” so you are prompted to read it as you go.</p>
-      <div class="sec">${P.map((x, j) => `<div class="kv"><span style="color:var(--ink)">${j + 1}. ${esc(x.t)}</span><span>${x.g}</span></div>`).join('')}</div>`;
-  } else if (pg.k === 'pt') {
-    const pt = L.points[pg.i];
-    h = `<p class="eyebrow">Outline · point ${pg.i + 1} of ${L.points.length}</p><h2>${pt.head.html.replace(/:$/, '')}</h2>
-      ${pt.subs.map(o => `<div class="c-ol l${Math.min(3, o.lvl)}">${o.html}</div>`).join('')}
-      <p class="sub" style="font-size:12.5px;margin-top:12px">Tap a reference to read it. Pray-read the verses before moving on.</p>
-      <div class="sec">${cfield(code, n, 'pt' + pg.i, 'What do you see in this point?', 'Note the verses that opened to you.', 3)}</div>`;
+    h = `<h2>Overview of This Week’s Lesson</h2><p class="sub">Required reading: ${R.map(x => `“${esc(chTitle(x.bid, x.n))}” (${x.L.words.toLocaleString()} words)`).join(', ')}, about ${Math.max(5, Math.round(R.reduce((a, x) => a + x.L.words, 0) / 200))} minutes in all. You are prompted to read each one, section by section, as you go.</p>
+      <div class="sec">${P.map((x, j) => `<div class="kv"><span style="color:var(--ink)">${j + 1}. ${esc(x.t)}</span><span>${esc(x.g.replace(/ · .*/, ''))}</span></div>`).join('')}</div>`;
+  } else if (pg.k === 'ol') {
+    const x = R[pg.r];
+    h = `<p class="eyebrow">Reading ${pg.r + 1} · Outline</p><h2>${esc(chTitle(x.bid, x.n))}</h2>
+      ${x.L.points.map(pt => `<div class="c-ol" style="font-weight:600">${pt.head.html}</div>${pt.subs.map(o => `<div class="c-ol l${Math.min(3, o.lvl)}">${o.html}</div>`).join('')}`).join('')}
+      <p class="sub" style="font-size:12.5px;margin-top:12px">${readCite(x)}. Tap a reference to read it; pray-read the verses before you read the message.</p>
+      <div class="sec">${cfield(code, key, 'ol' + pg.r, 'What do you see in this outline?', 'Note the points and verses that opened to you.', 3)}</div>`;
   } else if (pg.k === 'read') {
-    const x = L.sections[pg.i], k = pg.i + 1, tot = L.sections.length;
-    h = `<p class="eyebrow">Required reading · ${k} of ${tot}</p><h2>${esc(x.head ? pg.t : 'Opening')}</h2><div class="c-text">${x.paras.map(y => y[0] === '\u0004' ? `<p class="subh">${y.slice(1)}</p>` : `<p>${y}</p>`).join('')}</div>
-      <p class="sub" style="font-size:12.5px">${esc(authorOf(B))}, <i>${esc(B.t)}</i>, message ${n}. From your Library · <a href="${libUrl(id, n)}" target="_blank" rel="noopener">Open in Library ↗</a></p>`;
+    const x = R[pg.r], s = x.L.sections[pg.s], k = x.L.sections.length;
+    h = `<p class="eyebrow">Required reading ${pg.r + 1} · part ${pg.s + 1} of ${k}</p><h2>${esc(s.head ? pg.t : 'Opening')}</h2><div class="c-text">${s.paras.map(y => y[0] === '\u0004' ? `<p class="subh">${y.slice(1)}</p>` : `<p>${y}</p>`).join('')}</div>
+      <p class="sub" style="font-size:12.5px">${readCite(x)}. From your Library · <a href="${libUrl(x.bid, x.n)}" target="_blank" rel="noopener">Open in Library ↗</a></p>`;
   } else if (pg.k === 'fq') {
-    h = `<h2>Fellowship Question</h2><div class="c-text"><p>${mainPts.length ? `This message covers: ${mainPts.map(t => `<b>${esc(t)}</b>`).join('; ')}.` : `This message is “${esc(B.toc[n - 1])}.”`} Which point opened to you the most? Write what you saw, with the verses, and how it touches your daily living.</p></div>
-      ${cfield(code, n, 'fq', 'Your answer', 'Write it as you would share it with your companions.', 6)}`;
-  } else if (pg.k === 'app') {
-    h = `<h2>Application</h2><div class="c-text"><p>Take one thing from this message into this week. Name it plainly, and when you will practice it.</p></div>
-      ${cfield(code, n, 'app', 'What I will practice', 'For example: pray-read one verse from the outline each morning before work.', 3)}${cfield(code, n, 'app2', 'How it went', 'Come back at the end of the week.', 3)}`;
+    h = `<h2>Fellowship Question</h2><p class="sub">Answer from this week’s reading, with the verses. ${W.o.length > 1 ? 'One answer for each objective.' : ''}</p>
+      ${W.o.map((o, j) => `<div class="sec"><div class="c-text"><p>${esc(o)}</p></div>${cfield(code, key, 'fq' + j, 'What did you see?', '', 5)}</div>`).join('')}`;
   } else if (pg.k === 'final') {
-    const last = L.sections.length ? L.sections[L.sections.length - 1].paras.slice(-1)[0] : '';
-    h = `<h2>A Final Word</h2>${last ? `<p class="sub">The message closes this way:</p><div class="mx">${last}${citeHtml(id, n)}</div>` : ''}
-      <div class="c-text" style="margin-top:14px"><p>Before the week’s activities, go back over the outline once more and pray over the point that touched you.</p></div>`;
+    const x = R[R.length - 1], last = x.L.sections.length ? x.L.sections[x.L.sections.length - 1].paras.filter(y => y[0] !== '\u0004').slice(-1)[0] : '';
+    h = `<h2>A Final Word</h2>${last ? `<div class="mx">${last}${citeHtml(x.bid, x.n)}</div>` : ''}`;
   } else if (pg.k === 'wf') {
-    const dn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], cur = store.get(ckey(code, n, 'wfday'), (today.getDay() + 6) % 7);
-    const has = dn.map((_, j) => !!store.get(ckey(code, n, 'wf' + j), '').trim());
-    h = `<h2>Written Fellowship</h2><p class="sub">Write a short fellowship on at least four days this week, from the lesson, the reading or your experience. <b style="color:var(--ink)">${has.filter(Boolean).length} of 4</b> days so far.</p>
+    const dn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], cur = store.get(ckey(code, key, 'wfday'), (today.getDay() + 6) % 7);
+    const has = dn.map((_, j) => !!store.get(ckey(code, key, 'wf' + j), '').trim());
+    h = `<h2>Written Fellowship</h2><p class="sub">Write on at least four days this week, from the lesson and the reading. <b style="color:var(--ink)">${has.filter(Boolean).length} of 4</b> days so far.</p>
       <div class="days7">${dn.map((d, j) => `<button data-wfd="${j}" class="${j === cur ? 'on' : ''}${has[j] ? ' has' : ''}">${d}</button>`).join('')}</div>
-      ${cfield(code, n, 'wf' + cur, `${dn[cur]}’s fellowship`, '', 5)}`;
+      ${cfield(code, key, 'wf' + cur, `${dn[cur]}’s fellowship`, '', 5)}`;
   } else if (pg.k === 'cs') {
-    h = `<h2>Crystallization Statement</h2><p class="sub">In two to four sentences, state the burden of this week’s lesson in your own words, so you could say it to someone in a minute.</p>${cfield(code, n, 'cs', 'My crystallization statement', '', 4)}`;
+    h = `<h2>Crystallization Statement</h2><p class="sub">State the burden of this week in a few sentences of your own.</p>${cfield(code, key, 'cs', 'My crystallization statement', '', 4)}`;
   } else if (pg.k === 'op') {
-    h = `<h2>Oral Prophecy</h2><p class="sub">Speak for the Lord from this week’s lesson for about three minutes, as you would in the meeting. Record it, listen back, and speak again if you need to.</p>
-      ${cfield(code, n, 'opn', 'Notes for speaking', 'A few lines: the point, a verse, a short testimony.', 3)}
+    h = `<h2>Oral Prophecy</h2><p class="sub">Speak for the Lord from this week’s lesson, as in the meeting. Record it and listen back.</p>
+      ${cfield(code, key, 'opn', 'Notes for speaking', '', 3)}
       <div class="btn-row" style="margin-top:14px"><button class="btn primary" id="op-rec">● Record</button><span class="sub" id="op-st" style="font-size:13px"></span></div><div id="op-out" style="margin-top:12px"></div>
       <p class="sub" style="font-size:12.5px;margin-top:10px">The recording stays in this browser tab. Use Download to keep it.</p>`;
   } else if (pg.k === 'quiz') {
-    const qs = makeQuiz(L, n), best = store.get(ckey(code, n, 'quizbest'), null);
+    const r = rng(wk * 31 + code.charCodeAt(2)), qs = shuffle(R.flatMap((x, j) => makeQuiz(x.L, wk * 10 + j)), r).slice(0, 5), best = store.get(ckey(code, key, 'quizbest'), null);
     S.quiz = { qs, ans: {} };
-    h = `<h2>Quiz</h2><p class="sub">${qs.length ? `${qs.length} questions on this week’s message, made from its outline and text.${best != null ? ` Best so far: ${best} of ${qs.length}.` : ''}` : 'This message has too little outline or section structure to make a quiz from.'}</p>
+    h = `<h2>Quiz</h2><p class="sub">${qs.length ? `${qs.length} questions on this week’s reading, taken from its outlines and text.${best != null ? ` Best so far: ${best} of ${qs.length}.` : ''}` : 'This week’s reading has too little outline or section structure to make a quiz from.'}</p>
       ${qs.map((q, j) => `<div class="sec"><div style="font-weight:600;margin-bottom:6px">${j + 1}. ${esc(q.q)}</div>${q.opts.map(o => `<button class="qopt" data-qa="${j}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`).join('')}<p id="q-score" class="sub" style="margin-top:16px"></p>`;
   } else if (pg.k === 'watch') {
-    h = `<h2>Brother Lee’s Message</h2><p class="sub">Supplemental: hear the spoken ministry behind this week’s reading.</p><div class="sec">${wcList(code, n, B.toc[n - 1], B.n)}</div>`;
+    h = `<h2>Brother Lee’s Messages</h2><p class="sub">Supplemental: the spoken ministry on this course’s subject.</p><div class="sec">${wcList(code, R)}</div>`;
   }
-  const last = i === P.length - 1, isDone = doneLessons(code).includes(n);
-  h += `<div class="c-nav"><button class="btn" data-cp="${Math.max(0, i - 1)}" ${i ? '' : 'disabled'}>‹ Previous</button>${last ? `<button class="btn primary" id="c-done">${isDone ? 'Lesson completed ✓' : 'Mark lesson complete'}</button>` : `<button class="btn primary" data-cp="${i + 1}">Next: ${esc(P[i + 1].t)} ›</button>`}</div>`;
+  const lastPg = i === P.length - 1, isDn = doneWeeks(code).includes(wk);
+  h += `<div class="c-nav"><button class="btn" data-cp="${Math.max(0, i - 1)}" ${i ? '' : 'disabled'}>‹ Previous</button>${lastPg ? `<button class="btn primary" id="c-done">${isDn ? 'Week completed ✓' : 'Mark week complete'}</button>` : `<button class="btn primary" data-cp="${i + 1}">Next: ${esc(P[i + 1].t)} ›</button>`}</div>`;
   $('#c-page').innerHTML = h;
   window.scrollTo(0, Math.min(window.scrollY, ($('#c-page').getBoundingClientRect().top + window.scrollY) - 16));
-  if (pg.k === 'wf') $$('[data-wfd]').forEach(b => b.onclick = () => { store.set(ckey(code, n, 'wfday'), +b.dataset.wfd); showPage(i); });
+  if (pg.k === 'wf') $$('[data-wfd]').forEach(b => b.onclick = () => { store.set(ckey(code, key, 'wfday'), +b.dataset.wfd); showPage(i); });
   if (pg.k === 'op') bindRecorder();
   if (pg.k === 'quiz') $$('[data-qa]').forEach(b => b.onclick = () => {
     const j = +b.dataset.qa, q = S.quiz.qs[j]; if (S.quiz.ans[j] != null) return;
     S.quiz.ans[j] = b.dataset.o === q.a;
     $$(`[data-qa="${j}"]`).forEach(x => { if (x.dataset.o === q.a) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
-    const got = Object.values(S.quiz.ans); if (got.length === S.quiz.qs.length) { const sc = got.filter(Boolean).length; $('#q-score').innerHTML = `<b style="color:var(--ink)">${sc} of ${got.length}</b> correct.`; store.set(ckey(code, n, 'quizbest'), Math.max(sc, store.get(ckey(code, n, 'quizbest'), 0))); }
+    const got = Object.values(S.quiz.ans); if (got.length === S.quiz.qs.length) { const sc = got.filter(Boolean).length; $('#q-score').innerHTML = `<b style="color:var(--ink)">${sc} of ${got.length}</b> correct.`; store.set(ckey(code, key, 'quizbest'), Math.max(sc, store.get(ckey(code, key, 'quizbest'), 0))); }
   });
-  const d = $('#c-done'); if (d) d.onclick = () => { const L2 = doneLessons(code); if (!L2.includes(n)) L2.push(n); store.set('cdone_' + code, L2); const B2 = LIBC.byId[id]; if (n < B2.n) store.set('course_ch_' + code, n + 1); go('course'); };
+  const d = $('#c-done'); if (d) d.onclick = () => { const L2 = doneWeeks(code); if (!L2.includes(wk)) L2.push(wk); store.set('cdone_' + code, L2); go('course', { code }); };
 }
 function bindRecorder() {
   const btn = $('#op-rec'), st = $('#op-st'), out = $('#op-out');
@@ -1100,12 +1080,38 @@ function bindRecorder() {
       rec = new MediaRecorder(stream); chunks = [];
       rec.ondataavailable = e => chunks.push(e.data);
       rec.onstop = () => { clearInterval(tick); stream.getTracks().forEach(t => t.stop()); const url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
-        out.innerHTML = `<audio controls src="${url}" style="width:100%"></audio><div class="btn-row" style="margin-top:8px"><a class="btn" href="${url}" download="prophecy-${cState.code}-lesson${cState.n}.webm">Download</a></div>`; btn.textContent = '● Record again'; st.textContent = ''; };
+        out.innerHTML = `<audio controls src="${url}" style="width:100%"></audio><div class="btn-row" style="margin-top:8px"><a class="btn" href="${url}" download="prophecy-${cState.code}-week${cState.wk}.webm">Download</a></div>`; btn.textContent = '● Record again'; st.textContent = ''; };
       rec.start(); t0 = Date.now(); btn.textContent = '■ Stop';
       tick = setInterval(() => { const s2 = Math.round((Date.now() - t0) / 1000); st.textContent = `Recording ${Math.floor(s2 / 60)}:${String(s2 % 60).padStart(2, '0')}`; }, 500);
     } catch (e) { st.textContent = 'Microphone permission was not given.'; }
   };
 }
+
+/* ---------------- Curriculum: course map ---------------- */
+const CUR = { code: 'WG01', book: 599 };
+function renderCurriculum() {
+  const p = store.get('path', { len: 24, int: 'wp' });
+  $('#p-len').innerHTML = LENGTHS.map(([n, l]) => `<button data-len="${n}" class="${p.len === n ? 'on' : ''}">${l}</button>`).join('');
+  $('#p-int').innerHTML = INTENS.map(([k, l]) => `<button data-int="${k}" class="${p.int === k ? 'on' : ''}">${l}</button>`).join('');
+  const it = INTENS.find(x => x[0] === p.int);
+  const terms = p.len / 3, termNow = Math.min(terms, Math.floor(dayIndex / 91) + 1);
+  $('#p-sum').innerHTML = `<b style="color:var(--ink)">${p.len} months, ${it[1].toLowerCase()}</b>: ${it[2]}, ${terms} terms. Each course runs eight weeks; parcel courses are taken one after another${twoMode() ? ', and you are taking two at once' : ''}.`;
+  $('#p-tl').style.setProperty('--terms', terms);
+  $('#p-tl').innerHTML = Array.from({ length: terms }, (_, i) => `<i class="${i + 1 === termNow ? 'now' : ''}"></i>`).join('');
+  $('#p-tl-note').textContent = `Term ${termNow} of ${terms}`;
+  Promise.all([libReady, coursesReady]).then(() => {
+    $('#c-now').innerHTML = `<h3>Taking now</h3>${nowCards()}`;
+    $('#tracks').innerHTML = LINES.map(([px, name]) => `<div class="track"><h2>${name}</h2>${Object.keys(CRS).filter(c => c.startsWith(px)).sort().map(code => { const C = CRS[code];
+      return `<div class="course-card"><div style="display:flex;justify-content:space-between;gap:8px"><span><span class="ccode">${code}</span><span class="ckind">${KIND[code]}</span></span>${statusOf(code)}</div><div class="ctitle">${esc(C.sub || C.title)}</div>
+        <div class="cbooks">${C.mat.map(([b]) => `<a class="cbook named" href="${libUrl(b, 1)}" target="_blank" rel="noopener">${esc(bookShort(b))}</a>`).join('')}${(WEBCAST[code] || []).map(w => `<a class="cbook" href="${wcUrl(w)}" target="_blank" rel="noopener"><b style="color:var(--navy-2)">Webcast</b>${esc(w[0])} · ${w[1]}</a>`).join('')}</div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn" data-ccode="${code}">View course</button></div></div>`; }).join('')}</div>`).join('');
+  });
+}
+document.addEventListener('click', e => {
+  const l = e.target.closest('[data-len]'), i = e.target.closest('[data-int]'); if (!l && !i) return;
+  const p = store.get('path', { len: 24, int: 'wp' }); if (l) p.len = +l.dataset.len; if (i) p.int = i.dataset.int;
+  store.set('path', p); renderCurriculum();
+});
 
 /* ---------------- Memory (spaced review) ---------------- */
 function memState() { return store.get('mem', {}); }
