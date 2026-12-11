@@ -150,12 +150,18 @@ label.q small { display: block; font-weight: 400; color: var(--muted); }
 .result { padding: 14px 0; border-top: 1px solid var(--line-2); }
 .result:first-child { border-top: 0; }
 .result .meta { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.result mark { background: color-mix(in srgb, var(--gold) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.result mark, .mx mark { background: color-mix(in srgb, var(--gold) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 .tabs { display: inline-flex; background: var(--line-2); border-radius: 99px; padding: 3px; margin-bottom: 18px; }
 .tabs button { border: 0; background: none; padding: 7px 16px; border-radius: 99px; cursor: pointer; font-size: 14px; color: var(--muted); }
 .tabs button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .empty { color: var(--muted); padding: 18px 0 4px; }
 .lock { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--muted); }
+.mx { border-left: 2px solid var(--navy-2); background: color-mix(in srgb, var(--navy-2) 5%, var(--card)); padding: 12px 15px; border-radius: 0 10px 10px 0; font: 15.5px/1.65 var(--serif); margin: 12px 0; }
+.mx cite { display: block; font: 12.5px/1.5 var(--sans); font-style: normal; color: var(--muted); margin-top: 8px; }
+.mx cite i { font-style: italic; color: var(--ink); }
+.mx cite a { color: var(--navy-2); font-weight: 600; text-decoration: none; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .mx cite a { color: #a9c1ee; } }
+.mx.loading { color: var(--faint); font: 13px var(--sans); }
 .lock svg { width: 20px; height: 20px; stroke: var(--gold); fill: none; stroke-width: 1.7; flex: none; margin-top: 2px; }
 
 /* Curriculum */
@@ -203,7 +209,7 @@ label.q small { display: block; font-weight: 400; color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="preview-bar"><b>Preview.</b> Scripture and notes are the real Recovery Version. Ministry books, AI answers and saving to your sheet come later. Nothing here is an official FTTA course.</div>
+<div class="preview-bar"><b>Preview.</b> Scripture, footnotes and ministry passages are real, from your Recovery Version and Library sites. AI answers and saving to your sheet come later. Nothing here is an official FTTA course.</div>
 <div class="shell">
   <aside class="side">
     <div class="brand"><b>Daily Training</b><span>The Word and the ministry</span></div>
@@ -254,14 +260,14 @@ label.q small { display: block; font-weight: 400; color: var(--muted); }
     <!-- LIBRARY -->
     <section class="view" id="v-library">
       <div class="head"><div><p class="eyebrow">Library</p><h1>Search & ask</h1><p class="sub">Every result shows exactly where it comes from.</p></div></div>
-      <div class="tabs" id="lib-tabs"><button class="on" data-mode="search">Search</button><button data-mode="ask">Ask a question</button></div>
+      <div class="tabs" id="lib-tabs"><button class="on" data-mode="ministry">Ministry books</button><button data-mode="search">Scripture & notes</button><button data-mode="ask">Ask a question</button></div>
       <div class="card">
-        <form class="search" id="lib-form"><input type="search" id="lib-q" placeholder="Search Scripture and Recovery Version notes (e.g. abide, mingled spirit, Eph 3:17)" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>
+        <form class="search" id="lib-form"><input type="search" id="lib-q" placeholder="Search 653 books by subject, title, author or verse (e.g. mingled spirit, Eph 3:17)" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>
         <div id="lib-out" style="margin-top:8px"></div>
       </div>
       <div class="card">
-        <div class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <div><b style="color:var(--ink)">Ministry books aren't connected in this preview.</b><br>Once your LSM publication library is added, searches and questions also return passages from the ministry books with book and chapter references, and nothing is ever quoted that isn't in the library.</div></div>
+        <div class="lock"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>
+          <div><b style="color:var(--ink)">Connected: your Library</b><br><span id="lib-stats">653 books · 8,130 chapters</span>. Passages are shown word for word with the book and chapter, and “Open in Library” takes you to the full chapter. Nothing is quoted that isn’t in the library.</div></div>
       </div>
     </section>
 
@@ -321,6 +327,55 @@ const noteHtml = (b, c, v, mark) => {
   const n = (RV.n[b + c] || []).find(x => x[0] === v && (mark == null || x[1] === String(mark)));
   return n ? `<div class="note">${esc(n[3])}<cite><span class="src m">Ministry</span> Recovery Version, ${refName(b, c, v)}, note ${esc(n[1])} (“${esc(n[2])}”)</cite></div>` : '';
 };
+
+/* ---------------- Ministry library (your LordsRecoveryLibrary site) ---------------- */
+const LIB_BASE = '/LordsRecoveryLibrary/';
+let LIBC = null, LIBV = null, LIBT = null;
+const libReady = Promise.all([fetch('lib-catalog.json').then(r => r.json()), fetch('lib-verses.json').then(r => r.json())])
+  .then(([c, v]) => { LIBC = c; LIBC.byId = {}; c.books.forEach(b => { LIBC.byId[b[0]] = { id: b[0], t: b[1], a: b[2], n: b[3], k: b[4], toc: b[5] }; }); LIBV = v; });
+const libTerms = () => LIBT ? Promise.resolve(LIBT) : fetch('lib-terms.json').then(r => r.json()).then(t => (LIBT = t));
+const chunkP = {}, bookP = {};
+function loadChunk(k) {
+  if (!chunkP[k]) chunkP[k] = fetch(LIB_BASE + 'library-books-' + String(k).padStart(2, '0') + '.js').then(r => { if (!r.ok) throw new Error('library'); return r.text(); })
+    .then(t => JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)));
+  return chunkP[k];
+}
+async function gunzipB64(b64) {
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+function getLibBook(id) {
+  if (!bookP[id]) bookP[id] = loadChunk(LIBC.byId[id].k).then(ch => gunzipB64(ch[id])).then(JSON.parse);
+  return bookP[id];
+}
+const BLOCK = /<(p|div|h[1-6]|li|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/g;
+const blockTexts = h => [...h.matchAll(BLOCK)].map(m => m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()).map(t => { const d = document.createElement('textarea'); d.innerHTML = t; return d.value; });
+const libUrl = (id, n) => `${LIB_BASE}#b/${id}/${n - 1}`;
+const authorOf = b => b.a && !/speakers/.test(b.a) ? b.a : '';
+function citeHtml(id, n) {
+  const b = LIBC.byId[id], ct = b.toc[n - 1] || '';
+  return `<cite><span class="src m">Ministry</span> ${authorOf(b) ? esc(authorOf(b)) + ', ' : ''}<i>${esc(b.t)}</i>, ch. ${n}${ct ? ` “${esc(ct)}”` : ''} · <a href="${libUrl(id, n)}" target="_blank" rel="noopener">Open in Library ↗</a></cite>`;
+}
+const clip = (t, terms, max = 720) => {
+  if (t.length <= max) return t;
+  let i = 0; if (terms && terms.length) { const j = t.toLowerCase().indexOf(terms[0]); if (j > 200) i = t.lastIndexOf('. ', j - 120) + 2 || 0; }
+  return (i > 0 ? '… ' : '') + t.slice(i, i + max).replace(/\s+\S*$/, '') + ' …';
+};
+async function passageBlock(id, n, bi, terms) {
+  const B = await getLibBook(id), ch = B.ch[n - 1];
+  const t = blockTexts(ch.h)[bi] || '';
+  return `<div class="mx">${terms ? hl(clip(t, terms), terms) : esc(clip(t))}${citeHtml(id, n)}</div>`;
+}
+// Fill every [data-mx] placeholder ("bid|n|bi") once the books arrive
+function fillMx(root = document) {
+  root.querySelectorAll('[data-mx]').forEach(el => {
+    const [id, n, bi] = el.dataset.mx.split('|').map(Number); el.removeAttribute('data-mx');
+    passageBlock(id, n, bi).then(h => { el.outerHTML = h; }).catch(() => { el.textContent = 'This passage could not be loaded. Check your connection.'; });
+  });
+}
+const mxSlot = (id, n, bi) => `<div class="mx loading" data-mx="${id}|${n}|${bi}">Loading passage from ${esc(LIBC.byId[id].t)}…</div>`;
+const versePassages = (key, max) => ((LIBV && LIBV[key]) || []).slice(1, 1 + max);
 
 /* ---------------- Calendar & plan ---------------- */
 const START = new Date(2026, 10, 30);             // sample pathway start: Mon Nov 30, 2026
@@ -410,7 +465,7 @@ function renderSession(id) {
   const s = SESSIONS.find(x => x.id === id);
   const box = $('#session');
   box.innerHTML = `<p class="eyebrow">${s.m}</p><h1>${s.t}</h1><p class="sub" style="margin-bottom:22px">${esc(s.d())}</p><div class="card" id="s-body">Loading…</div>`;
-  rvReady.then(() => { $('#s-body').innerHTML = SESSION_BODY[id](); bindSession(id); });
+  Promise.all([rvReady, libReady.catch(() => {})]).then(() => { $('#s-body').innerHTML = SESSION_BODY[id](); bindSession(id); fillMx($('#s-body')); });
 }
 const SESSION_BODY = {
   mr: () => {
@@ -421,6 +476,7 @@ const SESSION_BODY = {
     return `<div class="sec"><h3><span class="src s">Scripture</span> Read slowly, then pray over it</h3>${passageHtml(b, c, v[0], v[1])}</div>
       <div class="sec"><h3>Pray-read</h3><p class="sub">Tap the words that touch you, and turn each one into a short prayer.</p><div class="prayread">${phrases.map(w => `<button data-pr>${esc(w)}</button>`).join('')}</div></div>
       ${notes.length ? `<div class="sec"><h3>From the footnotes</h3>${notes.join('')}</div>` : ''}
+      ${(() => { const m = versePassages(b + c + '_' + v[0], 1)[0] || versePassages(b + c + '_' + v[1], 1)[0]; return m ? `<div class="sec"><h3>From the ministry</h3>${mxSlot(m[0], m[1], m[2])}</div>` : ''; })()}
       <div class="sec">${field('mr-fellowship', 'What did the Lord speak to you this morning?', 'A sentence or two in your own words.')}${field('mr-apply', 'One way to live this today', '', 2)}</div>${finishBtn('mr')}`;
   },
   bible: () => {
@@ -433,15 +489,15 @@ const SESSION_BODY = {
   truth: () => {
     const part = (n, t, body) => `<div class="lesson-part"><div class="n">${n}</div><div><div class="t">${t}</div>${body}</div></div>`;
     const draft = '<span class="src d">Draft</span> ';
-    return `<p class="sub">Lessons follow the same twelve parts. In this preview, Scripture and footnotes are real; the parts drawn from ministry books stay empty until your library is connected.</p>
+    return `<p class="sub">Lessons follow the same twelve parts. Scripture, footnotes and ministry passages are real; parts the AI instructor will write are marked.</p>
       ${part(1, 'Lesson title', '<div>The Triune God dispensing Himself into man</div>')}
       ${part(2, 'Central burden', `<div>${draft}God's desire is not merely to be worshipped but to work Himself as the Father, the Son and the Spirit into His people as their life.</div>`)}
       ${part(3, 'Learning objectives', `<div>${draft}See the Triune God in 2 Corinthians 13:14 and Ephesians 3:14–17 · Trace the Father as source, the Son as course, the Spirit as flow · Recognize this dispensing in daily experience</div>`)}
       ${part(4, 'Key Scripture', `<span class="src s">Scripture</span>${passageHtml('2co', 13, 14, 14)}${passageHtml('eph', 3, 16, 17)}`)}
-      ${part(5, 'Ministry excerpts', `${noteHtml('2co', 13, 14, '1a') || ''}<div class="pending">More excerpts from the ministry books appear here once your library is connected.</div>`)}
-      ${part(6, 'Explanation of the truth', '<div class="pending">Written from your library, with every source cited.</div>')}
-      ${part(7, 'Relationship to God’s economy', '<div class="pending">Written from your library.</div>')}
-      ${part(8, 'Relationship to Christ as life', '<div class="pending">Written from your library.</div>')}
+      ${part(5, 'Ministry excerpts', `${noteHtml('2co', 13, 14, '1a') || ''}<p class="sub" style="font-size:13px;margin:10px 0 0">Passages in your Library that cite 2 Cor. 13:14 and Eph. 3:16–17:</p>${[...versePassages('2co13_14', 2), ...versePassages('eph3_16', 1), ...versePassages('eph3_17', 1)].map(([i, n, b]) => mxSlot(i, n, b)).join('')}`)}
+      ${part(6, 'Explanation of the truth', '<div class="pending">In the full app, the truth instructor writes this from the passages above and cites each one.</div>')}
+      ${part(7, 'Relationship to God’s economy', '<div class="pending">Written from the passages in your Library.</div>')}
+      ${part(8, 'Relationship to Christ as life', '<div class="pending">Written from the passages in your Library.</div>')}
       ${part(9, 'Practical application', `<div>${draft}When you feel weak today, call on the Lord and let the Spirit supply you, rather than trying harder.</div>`)}
       ${part(10, 'Reflection', field('truth-reflect', 'Where have you experienced the Father, the Son and the Spirit as one supply this week?', '', 3))}
       ${part(11, 'Written assignment', `<div>${draft}Write one page tracing the Triune God through 2 Cor. 13:14 and Eph. 3:14–17, citing each verse you use.</div>`)}
@@ -516,11 +572,11 @@ document.addEventListener('click', e => {
 });
 
 /* ---------------- Library ---------------- */
-let libMode = 'search';
+let libMode = 'ministry';
 $('#lib-tabs').addEventListener('click', e => {
   const b = e.target.closest('[data-mode]'); if (!b) return;
   libMode = b.dataset.mode; $$('#lib-tabs button').forEach(x => x.classList.toggle('on', x === b));
-  $('#lib-q').placeholder = libMode === 'ask' ? 'Ask a question (e.g. How do I abide in Christ?)' : 'Search Scripture and Recovery Version notes (e.g. abide, mingled spirit, Eph 3:17)';
+  $('#lib-q').placeholder = libMode === 'ask' ? 'Ask a question (e.g. How do I abide in Christ?)' : libMode === 'ministry' ? 'Search 653 books by subject, title, author or verse (e.g. mingled spirit, Eph 3:17)' : 'Search Scripture and Recovery Version notes (e.g. abide, mingled spirit, Eph 3:17)';
   $('#lib-out').innerHTML = '';
 });
 const STOP = new Set('the a an and or of to in on for is are was be by with as at it that this from what how why do does i my me we our you your he his him she her they them who which when where can will would should there their not but so if into than then also has have had about'.split(' '));
@@ -559,6 +615,7 @@ $('#lib-form').addEventListener('submit', e => {
   $('#lib-out').innerHTML = '<p class="empty">Searching…</p>';
   rvReady.then(() => {
     const ref = parseRef(q);
+    if (libMode === 'ministry') return ministrySearch(q, ref);
     if (ref && libMode === 'search') {
       $('#lib-out').innerHTML = `<div class="result"><div class="meta"><span class="src s">Scripture</span>${refName(ref.b, ref.c, ref.v1, ref.v2)}</div>${passageHtml(ref.b, ref.c, ref.v1, Math.min(ref.v2, ref.v1 + 12))}<button class="btn" data-openbible="${ref.b}|${ref.c}">Open chapter</button></div>`;
       return;
@@ -569,12 +626,62 @@ $('#lib-form').addEventListener('submit', e => {
     if (!r.v.length && !r.n.length) { $('#lib-out').innerHTML = '<p class="empty">Nothing found in the Recovery Version text or notes. Try fewer or different words.</p>'; return; }
     if (libMode === 'ask') {
       $('#lib-out').innerHTML = `<div class="result" style="border:0"><div class="lock" style="background:var(--line-2);padding:12px 14px;border-radius:10px"><div>In the full app, the study assistant answers your question using only these passages and cites each one, and asks you questions back rather than just handing you the answer. This preview shows what it would draw from.</div></div></div>
-        <h3 style="margin-top:18px">Scripture</h3>${vHtml || '<p class="empty">No verses matched.</p>'}<h3 style="margin-top:22px">Recovery Version notes</h3>${nHtml || '<p class="empty">No notes matched.</p>'}`;
+        <h3 style="margin-top:18px">Scripture</h3>${vHtml || '<p class="empty">No verses matched.</p>'}<h3 style="margin-top:22px">Ministry books</h3><div id="ask-min"><p class="empty">Searching your Library…</p></div><h3 style="margin-top:22px">Recovery Version notes</h3>${nHtml || '<p class="empty">No notes matched.</p>'}`;
+      libFullText(q, 4).then(html => { const el = $('#ask-min'); if (el) { el.innerHTML = html; fillMx(el); } });
     } else {
       $('#lib-out').innerHTML = `<p class="sub" style="font-size:13px;margin:6px 0 4px">${r.totalV} verses and ${r.totalN} notes match. Showing the closest.</p><h3 style="margin-top:14px">Scripture</h3>${vHtml || '<p class="empty">No verses matched.</p>'}<h3 style="margin-top:22px">Recovery Version notes</h3>${nHtml || '<p class="empty">No notes matched.</p>'}`;
     }
   });
 });
+// Ministry search: a verse reference finds passages that cite it; words search titles, chapters and full text
+async function ministrySearch(q, ref) {
+  await libReady;
+  const out = $('#lib-out');
+  if (ref) {
+    const keys = []; for (let v = ref.v1; v <= Math.min(ref.v2, ref.v1 + 5); v++) keys.push(`${ref.b}${ref.c}_${v}`);
+    const total = keys.reduce((s, k) => s + ((LIBV[k] || [0])[0] || 0), 0);
+    const picks = []; const seen = new Set();
+    keys.forEach(k => versePassages(k, 8).forEach(p => { if (!seen.has(p[0]) && picks.length < 8) { seen.add(p[0]); picks.push(p); } }));
+    out.innerHTML = picks.length ? `<p class="sub" style="font-size:13px;margin:6px 0 4px">${total.toLocaleString()} passages in your Library cite ${refName(ref.b, ref.c, ref.v1, Math.min(ref.v2, ref.v1 + 5))}. Showing ${picks.length} from different books.</p>
+      <div class="result"><div class="meta"><span class="src s">Scripture</span>${refName(ref.b, ref.c, ref.v1, ref.v2)}</div>${passageHtml(ref.b, ref.c, ref.v1, Math.min(ref.v2, ref.v1 + 5))}</div>${picks.map(([i, n, b]) => mxSlot(i, n, b)).join('')}`
+      : `<p class="empty">No passages in your Library cite ${refName(ref.b, ref.c, ref.v1, ref.v2)}.</p>`;
+    fillMx(out); return;
+  }
+  const ql = q.toLowerCase(), words = ql.split(/\s+/).filter(w => w.length > 1);
+  const titleHits = [], chapHits = [];
+  Object.values(LIBC.byId).forEach(b => {
+    const hay = (b.t + ' ' + b.a).toLowerCase();
+    if (words.every(w => hay.includes(w))) titleHits.push(b);
+    b.toc.forEach((t, i) => { if (words.every(w => t.toLowerCase().includes(w))) chapHits.push([b, i + 1, t]); });
+  });
+  const tHtml = titleHits.slice(0, 8).map(b => `<div class="result"><div class="meta"><span class="src m">Book</span>${esc(authorOf(b) || '')}${authorOf(b) ? ' · ' : ''}${b.n} chapters</div><a href="${libUrl(b.id, 1)}" target="_blank" rel="noopener" style="font:600 16px var(--serif);text-decoration:none">${esc(b.t)} ↗</a></div>`).join('');
+  const cHtml = chapHits.slice(0, 8).map(([b, n, t]) => `<div class="result"><div class="meta"><span class="src m">Chapter</span>${esc(b.t)}, ch. ${n}</div><a href="${libUrl(b.id, n)}" target="_blank" rel="noopener" style="font:600 15px var(--serif);text-decoration:none">${esc(t)} ↗</a></div>`).join('');
+  out.innerHTML = `${titleHits.length ? `<h3 style="margin-top:14px">Books (${titleHits.length})</h3>${tHtml}` : ''}${chapHits.length ? `<h3 style="margin-top:20px">Chapter titles (${chapHits.length})</h3>${cHtml}` : ''}<h3 style="margin-top:20px">Inside the books</h3><div id="ft-out"><p class="empty">Searching the text of all 653 books…</p></div>`;
+  const html = await libFullText(q, 6);
+  const el = $('#ft-out'); if (el) { el.innerHTML = html; fillMx(el); }
+}
+// Full text: find the chapters that weigh most for these words, then show the paragraph in each that matches best
+async function libFullText(q, max) {
+  await libReady; const T = await libTerms();
+  const terms = q.toLowerCase().replace(/[^a-z’'\s-]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+  const known = terms.filter(w => T[w] || T[w.replace(/s$/, '')]).map(w => T[w] ? w : w.replace(/s$/, ''));
+  if (!known.length) return '<p class="empty">No chapters found for those words.</p>';
+  const score = new Map();
+  known.forEach(w => T[w].forEach((ci, rank) => score.set(ci, (score.get(ci) || 0) + (1 + (40 - rank) / 40) * (1 / known.length) + 1)));
+  const need = known.length;
+  const top = [...score.entries()].map(([ci, s]) => [ci, s, known.filter(w => T[w].includes(ci)).length])
+    .sort((a, b) => b[2] - a[2] || b[1] - a[1]).filter((x, i, arr) => x[2] === arr[0][2] || i < 3).slice(0, max);
+  const picks = await Promise.all(top.map(async ([ci]) => {
+    const [id, n] = LIBC.chapters[ci];
+    try {
+      const B = await getLibBook(id), texts = blockTexts(B.ch[n - 1].h);
+      let best = -1, bs = -1;
+      texts.forEach((t, i) => { if (t.length < 80) return; const tl = t.toLowerCase(); let s = 0; known.forEach(w => { if (tl.includes(w)) s += 2; }); if (terms.length > 1 && tl.includes(q.toLowerCase())) s += 5; if (s > bs) { bs = s; best = i; } });
+      return best >= 0 ? `<div class="mx">${hl(clip(texts[best], known), known)}${citeHtml(id, n)}</div>` : '';
+    } catch (e) { return ''; }
+  }));
+  return picks.join('') || '<p class="empty">No passages found.</p>';
+}
 document.addEventListener('click', e => { const o = e.target.closest('[data-openbible]'); if (!o) return; e.preventDefault(); const [b, c] = o.dataset.openbible.split('|'); go('bible', { b, c: +c }); });
 
 /* ---------------- Curriculum ---------------- */
